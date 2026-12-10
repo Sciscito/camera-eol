@@ -147,9 +147,9 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 <section id="robot"><div class="wrap">
   <div class="lab">2 · Le robot</div>
   <h2>Aucune vue ne part au robot sans avoir été vérifiée.</h2>
-  <p class="big">Chaque vue de la station devient une cible de bride, puis une solution articulaire, choisie au plus près de la précédente pour que le bras ne se retourne jamais entre deux prises. Avant le premier mouvement : atteinte au centième de millimètre, distance au banc au départ, à l'arrivée et tout le long du trajet articulaire, marge à la singularité du poignet. Une seule vue refusée, et la station ne démarre pas.</p>
+  <p class="big">Chaque vue de la station devient une cible de bride, puis une solution articulaire. L'ordre des vues est libre pour la calibration, pas pour le robot : la cellule choisit l'ordre, la configuration du bras et, quand c'est plus court, la même vue avec la mire tournée de 180° dans son plan (mêmes coins vus aux mêmes endroits de l'image, identifiants permutés). Avant le premier mouvement : atteinte au centième de millimètre, distance au banc au départ, à l'arrivée et tout le long du trajet articulaire, marge à la singularité du poignet. Une seule vue refusée, et la station ne démarre pas.</p>
   <div class="two ta">
-    <div class="panel"><div class="lab">Plan vérifié sur la cellule mesurée · degrés</div><div class="scroll"><table id="planT" style="margin-top:8px"></table></div></div>
+    <div class="panel"><div class="lab">Plan vérifié sur la cellule mesurée, dans l'ordre exécuté · degrés</div><div class="scroll"><table id="planT" style="margin-top:8px"></table></div></div>
     <div class="panel">
       <div class="lab">Excitation caméra-IMU · 10 s en servoJ à 500 Hz</div>
       <div class="chart"><svg id="exc" viewBox="0 0 460 230" aria-label="Angles des six articulations pendant l'excitation"></svg></div>
@@ -158,6 +158,10 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
       <div class="speed" id="speed"></div>
       <p class="mono s" style="font-size:12px;margin-top:12px" id="excNote"></p>
     </div>
+  </div>
+  <div class="panel" style="margin-top:14px"><div class="lab">Temps de cycle d'un module · secondes</div>
+    <div id="cyc" style="margin-top:12px"></div>
+    <p class="mono s" style="font-size:12px;margin-top:10px" id="cycNote"></p>
   </div>
 </div></section>
 
@@ -224,7 +228,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
   <h2>Dit franchement.</h2>
   <ul class="lim">
     <li><b>Aucun essai sur un vrai UR5e ni sur une vraie caméra industrielle.</b> Les pilotes suivent la documentation de ur_rtde et de harvesters, et sont testés contre des faux qui en imitent l'interface. Premier jour sur la vraie cellule : <span class="mono">cell check-plan</span>, puis <span class="mono">commission</span> deux fois pour mesurer la vraie dispersion.</li>
-    <li><b>Incertitude main-œil optimiste.</b> Elle ne voit que le bruit des pixels : 0,014 mm annoncés, 0,064 mm réels, parce que la répétabilité du robot (0,03 mm simulés) n'est pas dans le modèle.</li>
+    <li><b>Incertitude main-œil optimiste.</b> Elle ne voit que le bruit des pixels : 0,013 mm annoncés, 0,074 mm réels, parce que la répétabilité du robot (0,03 mm simulés) n'est pas dans le modèle.</li>
     <li><b>Précision absolue du robot.</b> Le calcul suppose la cinématique du contrôleur exacte. Le résidu par vue de la mise en service montre ce qu'il en reste.</li>
     <li><b>Optiques très grand angle.</b> Modèle sténopé + distorsion radiale et tangentielle. Au-delà d'environ 120° de champ, il faut le modèle fisheye équidistant : pas encore fait.</li>
     <li><b>Caméra-IMU.</b> Rotation, horloge et biais gyro seulement. Bras de levier et accéléromètre : plan du module ou Kalibr.</li>
@@ -348,8 +352,21 @@ const mx = Math.max(...R.per_view_px);
 $("bars").innerHTML = R.per_view_px.map((v, i) => `<div style="height:${v / mx * 100}%" title="vue ${i} : ${fr(v, 3)} px"></div>`).join("");
 
 // ---------------------------------------------------------------- plan table
-$("planT").innerHTML = `<tr><th>vue</th><th>base</th><th>épaule</th><th>coude</th><th>poignet 1</th><th>poignet 2</th><th>poignet 3</th><th>banc</th><th>|sin q5|</th><th></th></tr>` +
-  C.plan.map(r => `<tr><td>${esc(r.label)}</td>${r.q_deg.map(v => `<td>${fr(v, 1)}</td>`).join("")}<td>${fr(r.path_cm, 1)} cm</td><td>${fr(r.wrist, 2)}</td><td class="${r.ok ? "ok" : "ko"}">${r.ok ? "OK" : "refusée"}</td></tr>`).join("");
+$("planT").innerHTML = `<tr><th>vue</th><th>base</th><th>épaule</th><th>coude</th><th>poignet 1</th><th>poignet 2</th><th>poignet 3</th><th>banc</th><th>|sin q5|</th><th>trajet</th><th></th></tr>` +
+  C.plan.map(r => `<tr><td>${esc(r.label)}${r.flipped ? ` <span title="mire tournée de 180° dans son plan" style="color:var(--y)">↻</span>` : ""}</td>${r.q_deg.map(v => `<td>${fr(v, 1)}</td>`).join("")}<td>${fr(r.path_cm, 1)} cm</td><td>${fr(r.wrist, 2)}</td><td>${fr(r.move_s, 1)} s</td><td class="${r.ok ? "ok" : "ko"}">${r.ok ? "OK" : "refusée"}</td></tr>`).join("");
+
+// ---------------------------------------------------------------- cycle time
+{
+  const Y = C.cycle, keys = Object.keys(Y.optimized.parts), max = Y.plan_order.total_s;
+  const cols = ["#ffd23f", "#8a8a80", "#5be38f", "#5ab4ff", "#c58cff", "#ff9f43"];
+  const bar = (lab, c) => `<div style="display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 9em;gap:12px;align-items:center;margin:8px 0;font:13px var(--mono)">
+    <span>${lab}</span><div style="display:flex;height:22px;width:${c.total_s / max * 100}%">${keys.map((k, i) => `<div title="${esc(k)} : ${fr(c.parts[k], 1)} s" style="width:${c.parts[k] / c.total_s * 100}%;background:${cols[i]}"></div>`).join("")}</div>
+    <span><b>${fr(c.total_s, 0)} s</b> · ${c.per_hour}/h</span></div>`;
+  $("cyc").innerHTML = bar("ordre du plan", Y.plan_order) + bar("ordre optimisé", Y.optimized) +
+    `<div class="legend" style="margin-top:6px">${keys.map((k, i) => `<span style="color:${cols[i]}">${esc(k)}</span>`).join("")}</div>`;
+  const nf = C.plan.filter(r => r.flipped).length;
+  $("cycNote").textContent = `Mouvements : ${fr(Y.plan_order.parts["mouvements du robot"], 0)} s dans l'ordre du plan, ${fr(Y.optimized.parts["mouvements du robot"], 0)} s une fois l'ordre optimisé (programmation dynamique sur les solutions articulaires, puis 2-opt), dont ${nf} vues prises mire retournée. Profil moveJ à ${fr(Y.optimized.speed, 1)} rad/s et ${fr(Y.optimized.acc, 1)} rad/s². Stabilisation, prise de vue, calcul et chargement sont des hypothèses écrites dans cell.cycle_estimate, à remplacer par les mesures de la vraie cellule.`;
+}
 
 // ---------------------------------------------------------------- excitation chart
 const E = C.excitation, ex = $("exc");
@@ -415,7 +432,7 @@ $("keys").innerHTML = fields.filter((f, i) => i !== 2).map(f => `<div><span clas
 // ---------------------------------------------------------------- install steps
 const steps = [
   ["python -m pip install -e .[cell]", "numpy, OpenCV, SciPy, plus ur_rtde, harvesters, pyserial, smbus2. Installer aussi le producteur GenTL (.cti) du fabricant de la caméra."],
-  ["python -m cameraeol cell check-plan", "Les 21 vues sur la CAO, sans matériel : atteinte, banc, trajet, poignet."],
+  ["python -m cameraeol cell check-plan", "Les 21 vues sur la CAO, sans matériel : atteinte, banc, trajet, poignet ; ordre des vues optimisé et temps de cycle."],
   ["python -m cameraeol cell commission", "Module de référence dans le nid : 17 vues, caméra sur la bride et mire dans le repère robot, avec leurs incertitudes."],
   ["python -m cameraeol repeat", "Capabilité du moyen de mesure : Cg et Cgk ≥ 1,33 avant de juger une seule pièce."],
   ["python -m cameraeol cell run", "Production : 21 vues, calibration, verdict, écriture et relecture de l'EEPROM, axe optique."],

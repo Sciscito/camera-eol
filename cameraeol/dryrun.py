@@ -21,7 +21,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
 from .board import Board
-from .cell import CellGeometry, check_plan
+from .cell import CellGeometry, check_plan, cycle_estimate, ordered_plan
 from .config import load_product
 from .drivers.lighting import CommandLighting, FakeLink
 from .drivers.ur_rtde import FakeUr, UrRtdePositioner
@@ -136,8 +136,12 @@ def run(out: Path, product_name: str = "cam-nav-a", seed: int = 11, skip_product
     # ---------------------------------------------------------------- 2. plan check with the measured cell
     meas = CellGeometry.from_handeye(out / "handeye.json")
     plan = calibration_plan(prod.nominal, prod.board, prod.plan_kind)
-    checks = check_plan(meas, plan)
+    before = cycle_estimate(meas, check_plan(meas, plan, optimize=False))
+    plans = {"measured": ordered_plan(meas, plan), "cad": ordered_plan(cad, plan)}
+    checks = check_plan(meas, plans["measured"])
     result["plan_check"] = [c.__dict__ | {"ok": c.ok} for c in checks]
+    result["cycle"] = {"plan_order": before, "optimized": cycle_estimate(meas, checks),
+                       "order": [p.label for p in plans["measured"]]}
 
     # ---------------------------------------------------------------- 3. production unit, measured vs CAD cell
     # each module's sensor sits in its housing with its own small tilt: the boresight the station measures
@@ -151,8 +155,9 @@ def run(out: Path, product_name: str = "cam-nav-a", seed: int = 11, skip_product
         link, chip = FakeLink(), FakeEeprom()
         robot.q = np.asarray(geom.q_home, float)
         cam = CellCamera(w, robot, X_unit_true, Z_true, CalibrationEeprom(chip, write_cycle_s=0.0))
-        pos = UrRtdePositioner("fake", geom, plan, settle_hold_s=0.0, rtde_c=robot, rtde_r=robot)
-        st = Station(prod, cam, pos, CellLighting(w, link), SimClock(), out / name, timestamp="2026-12-11T06:00:00")
+        pos = UrRtdePositioner("fake", geom, plans[name], settle_hold_s=0.0, rtde_c=robot, rtde_r=robot)
+        st = Station(prod, cam, pos, CellLighting(w, link), SimClock(), out / name, timestamp="2026-12-11T06:00:00",
+                     order=[p.index for p in plans[name]])
         rec = st.run_unit()
         img = bytes(chip.mem)
         stored = unpack(img) if img[:4] == b"CEOL" else b""

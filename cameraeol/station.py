@@ -51,7 +51,7 @@ class StepLog:
 class Station:
     def __init__(self, product: Product, camera: CameraDevice, positioner: Positioner, lighting: Lighting,
                  clock: Clock, out_dir: Path, station_id: str = "EOL-CAM-01", timestamp: str = "",
-                 software: str | None = None, plan_kind: str | None = None):
+                 software: str | None = None, plan_kind: str | None = None, order: list[int] | None = None):
         self.p = product
         self.camera, self.positioner, self.lighting, self.clock = camera, positioner, lighting, clock
         self.out_dir = Path(out_dir)
@@ -60,6 +60,12 @@ class Station:
         self.software = software or __version__
         self.board = Board(product.board)
         self.plan = calibration_plan(product.nominal, product.board, plan_kind or product.plan_kind)
+        if order is not None:
+            # visiting order chosen by the robot cell (shortest moves); the views themselves are unchanged
+            by_index = {p.index: p for p in self.plan}
+            if sorted(order) != sorted(by_index):
+                raise ValueError("order must be a permutation of the plan's view indices")
+            self.plan = [by_index[i] for i in order]
 
     # ------------------------------------------------------------------------------------------------
     def run_unit(self) -> dict:
@@ -125,7 +131,7 @@ class Station:
             med = float(np.median(list(sigmas.values())))
             for idx, s in list(sigmas.items()):
                 if s > L["frame_blur_outlier_ratio"] * med:
-                    pose = self.plan[idx]
+                    pose = next(p for p in self.plan if p.index == idx)
                     log.add("capture", f"vue {pose.label} plus floue que les autres ({s:.2f} contre {med:.2f} px), "
                                        "nouvelle prise", "warn")
                     self.positioner.move_to(pose)

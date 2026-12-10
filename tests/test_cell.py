@@ -192,3 +192,27 @@ def test_camera_imu_excitation_is_checked_before_it_is_streamed():
     pos = UrRtdePositioner("fake", g, [centre], settle_hold_s=0.0, rtde_c=robot, rtde_r=robot)
     pos.play(tr["q"][:50], tr["dt"])
     assert np.allclose(robot.q, tr["q"][49])
+
+
+def test_flipped_view_is_the_same_view_for_the_calibration():
+    from cameraeol.cell import _flip
+    from cameraeol.cell import pose_matrix
+    g, board = _geom(), BOARD
+    for p in PLAN[:4]:
+        a, b = pose_matrix(p), pose_matrix(p) @ _flip(g.board_size)
+        pa = PROD.nominal.project((a[:3, :3] @ board.corners_3d.T).T + a[:3, 3])
+        pb = PROD.nominal.project((b[:3, :3] @ board.corners_3d.T).T + b[:3, 3])
+        # same image points, corner ids reversed
+        assert np.abs(pa - pb[::-1]).max() < 1e-3        # board corners are stored in float32
+
+
+def test_optimised_order_is_shorter_and_still_fully_checked():
+    from cameraeol.cell import cycle_estimate, ordered_plan
+    g = _geom()
+    before = cycle_estimate(g, check_plan(g, PLAN, optimize=False))
+    plan = ordered_plan(g, PLAN)
+    assert sorted(p.index for p in plan) == sorted(p.index for p in PLAN)
+    checks = check_plan(g, plan)
+    assert all(c.ok for c in checks)
+    after = cycle_estimate(g, checks)
+    assert after["parts"]["mouvements du robot"] < 0.8 * before["parts"]["mouvements du robot"]

@@ -22,7 +22,7 @@ from scipy.spatial.transform import Rotation as Rot
 
 from .board import Board
 from .camera import Intrinsics
-from .cell import CellGeometry, check_plan, choose_excitation, plan_report
+from .cell import CellGeometry, check_plan, choose_excitation, cycle_estimate, ordered_plan, plan_report
 from .config import load_product
 from .handeye import HandEyeView, boresight, calibrate_hand_eye, commissioning_views
 from .poses import calibration_plan
@@ -115,8 +115,13 @@ def cmd_check_plan(cfg: dict, out: Path | None) -> int:
     if out is not None and (Path(out) / cfg["cell"]["handeye"]).exists():
         geom = measured_geometry(cfg, out)
     print(f"géométrie : {geom.source}")
+    before = cycle_estimate(geom, check_plan(geom, plan, optimize=False))
+    plan = ordered_plan(geom, plan)
     checks = check_plan(geom, plan)
     print(plan_report(checks))
+    after = cycle_estimate(geom, checks)
+    print(f"cycle estimé : {after['total_s']:.0f} s par module ({after['per_hour']}/h), "
+          f"contre {before['total_s']:.0f} s dans l'ordre du plan ; détail {after['parts']}")
     he = check_plan(geom, commissioning_views(plan))
     print(f"vues de mise en service exécutables : {sum(c.ok for c in he)}/{len(he)}")
     return 0 if all(c.ok for c in checks) else 1
@@ -168,7 +173,7 @@ def cmd_run(cfg: dict, out: Path) -> int:
     prod = load_product(cfg["cell"]["product"])
     board = Board(prod.board)
     geom = measured_geometry(cfg, out)
-    plan = calibration_plan(prod.nominal, prod.board, prod.plan_kind)
+    plan = ordered_plan(geom, calibration_plan(prod.nominal, prod.board, prod.plan_kind))
     robot, light = build_robot(cfg, geom, plan), build_lighting(cfg)
     lim = cfg["cell"].get("boresight_max_deg", 1.5)
     try:
@@ -181,7 +186,7 @@ def cmd_run(cfg: dict, out: Path) -> int:
             try:
                 robot.log.clear()
                 st = Station(prod, cam, robot, light, WallClock(), Path(out), station_id=cfg["cell"]["id"],
-                             timestamp=dt.datetime.now().isoformat(timespec="seconds"))
+                             order=[p.index for p in plan], timestamp=dt.datetime.now().isoformat(timespec="seconds"))
                 rec = st.run_unit()
                 bs = unit_boresight(Path(out) / "units" / rec["serial"], robot.log, board, geom)
                 verdict = rec["verdict"]

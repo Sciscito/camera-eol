@@ -51,6 +51,7 @@ class CellGeometry:
     clearance_m: float = 0.06
     q_home: np.ndarray = field(default_factory=lambda: np.array([np.pi / 2, -1.9, 1.9, -1.55, -1.57, 0.0]))
     source: str = "nominal"                    # "nominal" (CAD) or the hand-eye file it came from
+    board_size: tuple = (0.33, 0.24)           # printed chessboard area, for the 180° symmetry of the views
 
     def flange_target(self, T_cam_board: np.ndarray) -> np.ndarray:
         return self.T_base_board @ np.linalg.inv(T_cam_board) @ np.linalg.inv(self.T_flange_cam)
@@ -62,7 +63,7 @@ class CellGeometry:
         centre = np.array([0.0, 1.0, 0.55])
         T_bb = _T(R, centre - R @ np.array([board_w / 2, board_h / 2, 0.0]))
         T_fc = _T(Rot.from_euler("z", 90, degrees=True).as_matrix(), (0, 0, 0.092))
-        return cls(T_bb, T_fc)
+        return cls(T_bb, T_fc, board_size=(board_w, board_h))
 
     @classmethod
     def from_handeye(cls, path: Path, **kw) -> "CellGeometry":
@@ -83,6 +84,8 @@ class PoseCheck:
     shoulder_m: float
     jump_rad: float
     problems: list
+    flipped: bool = False          # target seen rotated 180° in its own plane: same view for the calibration
+    move_s: float = 0.0            # moveJ duration from the previous view (trapezoidal profile)
 
     @property
     def ok(self) -> bool:
@@ -107,19 +110,49 @@ def _metrics(q, geom: CellGeometry):
     return low, abs(np.sin(q[4])), abs(np.sin(q[2])), float(np.hypot(wc[0], wc[1]))
 
 
-def check_plan(geom: CellGeometry, plan: list[BenchPose], limits: dict = LIMITS) -> list[PoseCheck]:
+def move_time(dq, speed: float = 0.8, acc: float = 1.2) -> float:
+    """moveJ duration: every joint shares the trapezoidal profile of the one that moves most."""
+    d = float(np.abs(dq).max())
+    return d / speed + speed / acc if d > speed * speed / acc else 2.0 * np.sqrt(d / acc)
+
+
+def _wrap(q, q_prev) -> np.ndarray:
+    """Joints with a ±360° range reach the same pose at q ± 2π: take the turn closest to the previous view."""
+    q = np.array(q, float)
+    for j in (0, 1, 3, 4, 5):                       # the elbow is limited to ±180°
+        k = np.round((q_prev[j] - q[j]) / (2 * np.pi))
+        if k and abs(q[j] + 2 * np.pi * k) <= ur5e.JOINT_LIMITS[j]:
+            q[j] += 2 * np.pi * k
+    return q
+
+
+def _flip(board_size) -> np.ndarray:
+    """Rotation of 180° about the target's normal through its centre. The target plane, its place in the image
+    and its tilt are unchanged, only the corner ids permute: an equivalent view the robot may reach faster."""
+    c = np.array([board_size[0] / 2, board_size[1] / 2, 0.0])
+    return _T(Rot.from_euler("z", 180, degrees=True).as_matrix(), c) @ _T(p=-c)
+
+
+def check_plan(geom: CellGeometry, plan: list[BenchPose], limits: dict = LIMITS, optimize: bool = True,
+               speed: float = 0.8, acc: float = 1.2) -> list[PoseCheck]:
+    """optimize: also try the 180° equivalent of each view and the equivalent turns of each joint, and keep the
+    clean solution with the shortest moveJ from the previous view. optimize=False: first IK family only."""
     out, q_prev = [], np.asarray(geom.q_home, float)
     for p in plan:
-        target = geom.flange_target(pose_matrix(p))
         cands = []
-        for seed in (q_prev, *_seeds(geom.q_home)):
-            q, e_mm, e_deg = ur5e.ik(target, seed)
-            low, wr, el, sh = _metrics(q, geom)
-            clean = e_mm <= limits["reach_mm"] and e_deg <= limits["reach_deg"] and low >= geom.clearance_m
-            # clean solutions first, then the smallest joint motion from the previous view (no configuration flip)
-            cands.append((not clean, float(np.abs(q - q_prev).sum()), q, e_mm, e_deg, low, wr, el, sh))
+        for flipped in ((False, True) if optimize else (False,)):
+            T_cb = pose_matrix(p) @ _flip(geom.board_size) if flipped else pose_matrix(p)
+            target = geom.flange_target(T_cb)
+            for seed in (q_prev, *_seeds(geom.q_home)):
+                q, e_mm, e_deg = ur5e.ik(target, seed)
+                if optimize:
+                    q = _wrap(q, q_prev)
+                low, wr, el, sh = _metrics(q, geom)
+                clean = e_mm <= limits["reach_mm"] and e_deg <= limits["reach_deg"] and low >= geom.clearance_m
+                cost = move_time(q - q_prev, speed, acc) if optimize else float(np.abs(q - q_prev).sum())
+                cands.append((not clean, cost, q, e_mm, e_deg, low, wr, el, sh, flipped))
         cands.sort(key=lambda c: (c[0], c[1]))
-        _, _, q, e_mm, e_deg, low, wr, el, sh = cands[0]
+        _, _, q, e_mm, e_deg, low, wr, el, sh, flipped = cands[0]
         path_low = min(_metrics(q_prev + s * (q - q_prev), geom)[0] for s in np.linspace(0, 1, 21))
         jump = float(np.abs(q - q_prev).max())
         problems = []
@@ -136,9 +169,101 @@ def check_plan(geom: CellGeometry, plan: list[BenchPose], limits: dict = LIMITS)
         if sh < limits["shoulder_min_m"]:
             problems.append(f"poignet au-dessus de l'épaule ({sh * 100:.1f} cm de l'axe)")
         out.append(PoseCheck(p.label, [round(float(v), 6) for v in q], round(e_mm, 4), round(e_deg, 5), round(low, 4),
-                             round(path_low, 4), round(wr, 3), round(el, 3), round(sh, 4), round(jump, 4), problems))
+                             round(path_low, 4), round(wr, 3), round(el, 3), round(sh, 4), round(jump, 4), problems,
+                             bool(flipped), round(move_time(q - q_prev, speed, acc), 3)))
         q_prev = q
     return out
+
+
+def _angdiff(b, a) -> np.ndarray:
+    """Joint motion from a to b, taking the shorter turn on the ±360° joints (elbow excepted)."""
+    d = np.asarray(b, float) - np.asarray(a, float)
+    for j in (0, 1, 3, 4, 5):
+        d[j] = (d[j] + np.pi) % (2 * np.pi) - np.pi
+    return d
+
+
+def optimize_order(geom: CellGeometry, plan: list[BenchPose], speed: float = 0.8, acc: float = 1.2,
+                   limits: dict = LIMITS, max_cands: int = 6, sweeps: int = 6) -> list[int]:
+    """Visiting order of the views that shortens the robot's moves. The calibration does not care about the order
+    (every view is solved together), the robot does. Each view has several clean joint solutions (IK families,
+    180° equivalent); for a given order the best solution per view is a shortest path through layers (exact,
+    dynamic programming); the order itself is improved by 2-opt and moving single views. Returns pose indices."""
+    cands = []
+    for p in plan:
+        found = []
+        for flipped in (False, True):
+            T_cb = pose_matrix(p) @ _flip(geom.board_size) if flipped else pose_matrix(p)
+            target = geom.flange_target(T_cb)
+            for seed in _seeds(geom.q_home):
+                q, e_mm, e_deg = ur5e.ik(target, seed)
+                low = _metrics(q, geom)[0]
+                if e_mm <= limits["reach_mm"] and e_deg <= limits["reach_deg"] and low >= geom.clearance_m:
+                    if all(np.abs(_angdiff(q, f)).max() > 1e-3 for f in found):
+                        found.append(q)
+        cands.append(found[:max_cands] or [np.asarray(geom.q_home, float)])
+    home = np.asarray(geom.q_home, float)
+    cost = lambda a, b: move_time(_angdiff(b, a), speed, acc)
+
+    def total(order):
+        layer = [cost(home, q) for q in cands[order[0]]]
+        for i, j in zip(order, order[1:]):
+            layer = [min(layer[k] + cost(qa, qb) for k, qa in enumerate(cands[i])) for qb in cands[j]]
+        return min(layer[k] + cost(q, home) for k, q in enumerate(cands[order[-1]]))
+
+    # nearest neighbour on the best pairwise costs, then local improvements
+    n = len(plan)
+    best_pair = [[min(cost(a, b) for a in cands[i] for b in cands[j]) for j in range(n)] for i in range(n)]
+    order, left = [], set(range(n))
+    cur = min(left, key=lambda j: min(cost(home, q) for q in cands[j]))
+    while left:
+        order.append(cur)
+        left.discard(cur)
+        if left:
+            cur = min(left, key=lambda j: best_pair[cur][j])
+    best = total(order)
+    for _ in range(sweeps):
+        improved = False
+        for i in range(n - 1):
+            for j in range(i + 1, n):
+                trial = order[:i] + order[i:j + 1][::-1] + order[j + 1:]          # 2-opt
+                t = total(trial)
+                if t < best - 1e-6:
+                    order, best, improved = trial, t, True
+        for i in range(n):
+            for j in range(n):
+                if i == j:
+                    continue
+                trial = order[:i] + order[i + 1:]
+                trial.insert(j, order[i])                                          # move one view
+                t = total(trial)
+                if t < best - 1e-6:
+                    order, best, improved = trial, t, True
+        if not improved:
+            break
+    return [plan[k].index for k in order]
+
+
+def ordered_plan(geom: CellGeometry, plan: list[BenchPose], **kw) -> list[BenchPose]:
+    """The plan in the visiting order of optimize_order (same views, shorter moves)."""
+    by_index = {p.index: p for p in plan}
+    return [by_index[i] for i in optimize_order(geom, plan, **kw)]
+
+
+def cycle_estimate(geom: CellGeometry, checks: list[PoseCheck], speed: float = 0.8, acc: float = 1.2,
+                   settle_s: float = 0.25, capture_s: float = 0.12, flat_s: float = 1.5, compute_s: float = 3.0,
+                   load_s: float = 6.0) -> dict:
+    """Cycle time of one module on the real cell, by phase. Moves from the moveJ profile of the checked plan;
+    the other phases are stated assumptions (settle, exposure + transfer of 2 averaged frames, flat field with
+    the panel, solver, operator loading the nest), editable here."""
+    qs = [np.asarray(geom.q_home, float)] + [np.array(c.q) for c in checks] + [np.asarray(geom.q_home, float)]
+    moves = sum(move_time(qs[i + 1] - qs[i], speed, acc) for i in range(len(qs) - 1))
+    n = len(checks)
+    parts = {"mouvements du robot": moves, "stabilisation": n * settle_s, "prises de vue": n * capture_s,
+             "champ plat": flat_s, "calcul et jugement": compute_s, "chargement du module": load_s}
+    total = sum(parts.values())
+    return {"parts": {k: round(float(v), 1) for k, v in parts.items()}, "total_s": round(float(total), 1),
+            "per_hour": int(3600 // total), "speed": speed, "acc": acc}
 
 
 def plan_report(checks: list[PoseCheck]) -> str:

@@ -96,9 +96,10 @@ def main() -> None:
            "centre": centre.label, "peak": tr["peak_joint_speed"], "limit": round(0.8 * ur5e.JOINT_SPEED_MAX, 3),
            "wrist_min": tr["wrist_min"], "duration_s": tr["duration_s"],
            "q_deg": np.degrees(qs).round(2).tolist(), "hz": 25}
-    rows = [{"label": c.label, "q_deg": np.degrees(c.q).round(1).tolist(), "bench_cm": round(c.lowest_m * 100, 1),
-             "path_cm": round(c.path_lowest_m * 100, 1), "wrist": c.wrist, "jump_deg": round(float(np.degrees(c.jump_rad))),
-             "ok": c.ok} for c in checks]
+    # the production plan as the dry run executed it: optimised visiting order, 180° equivalents marked
+    rows = [{"label": c["label"], "q_deg": np.degrees(c["q"]).round(1).tolist(), "bench_cm": round(c["lowest_m"] * 100, 1),
+             "path_cm": round(c["path_lowest_m"] * 100, 1), "wrist": c["wrist"], "jump_deg": round(float(np.degrees(c["jump_rad"]))),
+             "flipped": c["flipped"], "move_s": c["move_s"], "ok": c["ok"]} for c in d["plan_check"]]
 
     from cameraeol.codemap import GROUPS, module_info
     code = [{"group": title, "files": [{"file": module_info(m)["file"], "lines": module_info(m)["lines"], "role": role}
@@ -108,7 +109,7 @@ def main() -> None:
         from cameraeol.budget import run as run_budget
         run_budget(prod, 16, bpath)
     budget = json.loads(bpath.read_text(encoding="utf-8"))
-    cell = {"budget": budget, "code": code, "commissioning": d["commissioning"], "production": d["production"], "plan": rows, "excitation": exc,
+    cell = {"budget": budget, "code": code, "commissioning": d["commissioning"], "production": d["production"], "plan": rows, "cycle": d["cycle"], "excitation": exc,
             "overlay": overlay, "he_views": len(views)}
     js = "window.CELL = " + json.dumps(cell, ensure_ascii=False, separators=(",", ":"), default=float) + ";\n"
     tmp = MEDIA / "cell.js.tmp"
