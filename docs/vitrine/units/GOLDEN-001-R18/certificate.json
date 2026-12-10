@@ -1,0 +1,244 @@
+{
+ "checks": [
+  {
+   "code": "VIEWS",
+   "group": "validity",
+   "label": "Vues utilisées par le solveur",
+   "limit": ">= 14",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "",
+   "value": 17
+  },
+  {
+   "code": "COVERAGE",
+   "group": "validity",
+   "label": "Couverture de l'image",
+   "limit": ">= 0.70",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "",
+   "value": 1.0
+  },
+  {
+   "code": "SIGMA_F",
+   "group": "validity",
+   "label": "Incertitude focale (fx, fy)",
+   "limit": "<= 0.600",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "px",
+   "value": 0.19870405202727923
+  },
+  {
+   "code": "SIGMA_PP",
+   "group": "validity",
+   "label": "Incertitude centre optique",
+   "limit": "<= 0.600",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "px",
+   "value": 0.13421002064185558
+  },
+  {
+   "code": "REPROJ",
+   "group": "validity",
+   "label": "Erreur de reprojection",
+   "limit": "<= 0.200",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "px",
+   "value": 0.08287112724690987
+  },
+  {
+   "code": "HOLDOUT",
+   "group": "validity",
+   "label": "Erreur sur vues de validation",
+   "limit": "<= 0.250",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "px",
+   "value": 0.0741433165379563
+  },
+  {
+   "code": "FOCAL",
+   "group": "product",
+   "label": "Focale (écart relatif)",
+   "limit": "[-0.0150 ; +0.0150]",
+   "marginal": false,
+   "ok": true,
+   "sigma": 0.0002995742101705078,
+   "unit": "",
+   "value": 0.0014654366827477894
+  },
+  {
+   "code": "ASPECT",
+   "group": "product",
+   "label": "Rapport fy/fx",
+   "limit": "<= 0.0040",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "",
+   "value": 0.0003591086415482003
+  },
+  {
+   "code": "PP_OFFSET",
+   "group": "product",
+   "label": "Décentrage du centre optique",
+   "limit": "<= 12.0",
+   "marginal": false,
+   "ok": true,
+   "sigma": 0.10864654531691086,
+   "unit": "px",
+   "value": 3.3986786046899735
+  },
+  {
+   "code": "K1",
+   "group": "product",
+   "label": "Distorsion radiale k1",
+   "limit": "[-0.320 ; -0.240]",
+   "marginal": false,
+   "ok": true,
+   "sigma": 0.00013328445014126612,
+   "unit": "",
+   "value": -0.28118842990427634
+  },
+  {
+   "code": "K2",
+   "group": "product",
+   "label": "Distorsion radiale k2",
+   "limit": "[0.030 ; 0.110]",
+   "marginal": false,
+   "ok": true,
+   "sigma": 9.323533379315936e-05,
+   "unit": "",
+   "value": 0.07104130406647595
+  },
+  {
+   "code": "TANGENTIAL",
+   "group": "product",
+   "label": "Distorsion tangentielle |p|",
+   "limit": "<= 0.0020",
+   "marginal": false,
+   "ok": true,
+   "sigma": 1.2114521253940848e-05,
+   "unit": "",
+   "value": 0.0001434523485884981
+  },
+  {
+   "code": "FLAT_LEVEL",
+   "group": "validity",
+   "label": "Niveau du champ plat",
+   "limit": "[60 ; 200] DN",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "DN",
+   "value": 96.14356994628906
+  },
+  {
+   "code": "SHARP_MEAS",
+   "group": "validity",
+   "label": "Netteté mesurable",
+   "limit": "mesurée sur la mire",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "px",
+   "value": 1.7941255391264381
+  },
+  {
+   "code": "SHARPNESS",
+   "group": "product",
+   "label": "Largeur de bord 10-90 %",
+   "limit": "<= 2.80",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "px",
+   "value": 1.7941255391264381
+  },
+  {
+   "code": "SHADING",
+   "group": "product",
+   "label": "Éclairement relatif du coin le plus sombre",
+   "limit": ">= 0.42",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "",
+   "value": 0.6188795566558838
+  },
+  {
+   "code": "BLEMISH",
+   "group": "product",
+   "label": "Taches (poussière, défaut capteur)",
+   "limit": "<= 0",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "",
+   "value": 0
+  },
+  {
+   "code": "HOT_PIXELS",
+   "group": "product",
+   "label": "Pixels chauds",
+   "limit": "<= 25",
+   "marginal": false,
+   "ok": true,
+   "sigma": null,
+   "unit": "",
+   "value": 0
+  }
+ ],
+ "cycle_time_s": 39.35,
+ "failures": [],
+ "files_sha256": {
+  "corners.npz": "b9f82feca03ec6a674ab3538621d164e0fe12961f208d26b20b25eef8a4666b1",
+  "flat.png": "62743de097390d035290fa57c2fadc97af6721d79662a86a5347c0c6d747595f",
+  "hero.png": "0b547b22395ebb5773a9b693017a8defef824d6c3654cfd80bcf5ceffe8b514f"
+ },
+ "intrinsics": {
+  "cx": 637.6252633493959,
+  "cy": 402.431386867254,
+  "fx": 640.9378794769585,
+  "fy": 640.7077131457428,
+  "height": 800,
+  "k1": -0.28118842990427634,
+  "k2": 0.07104130406647595,
+  "k3": 0.0,
+  "p1": 0.00012021241435880896,
+  "p2": -7.827868004496492e-05,
+  "width": 1280
+ },
+ "limits_sha256": "99b4e0150f96f4079f84ee2d1ef0ab0d564672d203005e13371dca0591706c2d",
+ "product": "CAM-NAV-A",
+ "serial": "GOLDEN-001-R18",
+ "sigma": {
+  "cx": 0.07277417427369437,
+  "cy": 0.13421002064185558,
+  "fx": 0.19172749450912496,
+  "fy": 0.19870405202727923,
+  "k1": 0.00013328445014126612,
+  "k2": 9.323533379315936e-05,
+  "k3": 0.0,
+  "p1": 1.2492373146216474e-05,
+  "p2": 1.1172917157448569e-05
+ },
+ "software": "1.0.0",
+ "station": "EOL-CAM-01",
+ "target": {
+  "fingerprint": "15335944bff9",
+  "id": "TGT-A3-001"
+ },
+ "timestamp": "2026-12-10T13:20:37+00:00",
+ "verdict": "PASS"
+}

@@ -1,0 +1,77 @@
+# Pièges du lot de démonstration (runs/DEMO). Même format que mes_pieges.toml.
+# 13 modules piégés sur 50, dont deux avec deux défauts et quatre défauts près de la limite (severity 0.6 à 0.7).
+
+[[module]]
+index = 3
+defect = "lens_decenter"
+severity = 1.0
+
+[[module]]
+index = 7
+defect = "defocus"
+severity = 1.0
+
+[[module]]
+index = 12
+defect = "sensor_dust"
+severity = 1.0
+
+[[module]]
+index = 12
+defect = "tilted_lens"
+severity = 1.0
+
+[[module]]
+index = 16
+defect = "focal_spacer"
+severity = 1.0
+
+[[module]]
+index = 19
+defect = "hot_pixels"
+severity = 1.0
+
+[[module]]
+index = 22
+defect = "wrong_lens"
+severity = 1.0
+
+[[module]]
+index = 26
+defect = "vignetting"
+severity = 1.0
+
+[[module]]
+index = 29
+defect = "lens_decenter"
+severity = 0.7
+
+[[module]]
+index = 33
+defect = "tilted_lens"
+severity = 1.0
+
+[[module]]
+index = 38
+defect = "defocus"
+severity = 0.6
+
+[[module]]
+index = 41
+defect = "focal_spacer"
+severity = 0.7
+
+[[module]]
+index = 41
+defect = "sensor_dust"
+severity = 1.0
+
+[[module]]
+index = 45
+defect = "sensor_dust"
+severity = 0.6
+
+[[module]]
+index = 48
+defect = "wrong_lens"
+severity = 1.0

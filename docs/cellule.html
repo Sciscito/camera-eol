@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sur la vraie ligne · UR5e, mise en service, axe optique, EEPROM</title>
+<meta name="claude:search" content="Page jaune et noire qui montre le passage d'une station de calibration caméra simulée à une vraie cellule robot UR5e : architecture à code unique, mise en service main-œil avec image avant et après, plan robot vérifié, mesure de l'axe optique de chaque module, image EEPROM et commandes d'installation.">
+<style>
+:root{--k:#0a0a0a;--y:#f4ff52;--t:#e8e8e2;--s:#8b8b84;--l:#262626;--g:#5be38f;--r:#ff5a5a;--c:#58c4ff;--mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--k);color:var(--t);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}img{max-width:100%;display:block}
+.mono{font-family:var(--mono)}.y{color:var(--y)}.s{color:var(--s)}.g{color:var(--g)}.r{color:var(--r)}.c{color:var(--c)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.bar{position:sticky;top:0;z-index:5;background:#0a0a0aee;backdrop-filter:blur(6px);border-bottom:1px solid var(--l)}
+.bar .wrap{display:flex;align-items:center;gap:22px;height:48px;font:12px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.bar .dot{width:10px;height:10px;background:var(--y);display:inline-block;margin-right:9px;vertical-align:-1px}
+.bar nav{margin-left:auto;display:flex;gap:18px}.bar nav a{text-decoration:none;color:var(--s)}.bar nav a:hover,.bar nav a.on{color:var(--y)}
+.hero{background:var(--y);color:var(--k)}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;padding-top:56px;padding-bottom:50px;align-items:center}
+.kick{font:12px var(--mono);letter-spacing:.09em;text-transform:uppercase}
+h1{font:800 clamp(38px,5vw,64px)/1.0 var(--sans);letter-spacing:-.025em;margin:16px 0 0}
+.lead{font-size:clamp(17px,1.5vw,19px);margin:20px 0 0;max-width:560px}
+.nums{display:grid;grid-template-columns:repeat(3,auto);gap:26px;margin-top:30px;justify-content:start}
+.nums div{font:700 clamp(26px,3vw,40px)/1 var(--mono)}.nums small{display:block;font:13px/1.3 var(--sans);margin-top:7px;max-width:170px}
+.arch{background:var(--k);padding:14px;color:var(--t)}
+.arch svg{width:100%;height:auto;display:block}
+.arch .hint{font:12px var(--mono);color:var(--y);padding:6px 2px 0}
+.files{margin-top:10px;font:12.5px var(--mono);min-height:120px}
+.files div{display:grid;grid-template-columns:minmax(0,13em) 3.5em minmax(0,1fr);gap:10px;padding:3px 0;border-bottom:1px solid #1c1c1c}
+.files b{color:var(--y);font-weight:400}.files i{font-style:normal;color:var(--s);text-align:right}
+section{padding:80px 0;border-bottom:1px solid var(--l)}
+h2{font:800 clamp(28px,3.3vw,42px)/1.08 var(--sans);letter-spacing:-.02em;margin:10px 0 16px;max-width:920px}
+.lab{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--y)}
+p.big{font-size:18.5px;max-width:840px;color:#cfcfc8}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:26px;margin-top:34px;align-items:start}
+.two.ta{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.two.tb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two.tc{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.panel{border:1px solid var(--l);background:#101010;padding:18px}
+.tog{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tog button{font:13px var(--mono);background:#151515;color:var(--t);border:1px solid #333;padding:9px 12px;min-height:40px;cursor:pointer}
+.tog button.on{background:var(--y);color:var(--k);border-color:var(--y)}
+.tog button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.view{position:relative}
+.view canvas{width:100%;height:auto;display:block;background:#000;cursor:crosshair}
+.loupe{position:absolute;right:10px;top:10px;width:30%;aspect-ratio:1;border:2px solid var(--y);background:#000}
+.loupe.left{right:auto;left:10px}
+.loupe canvas{width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font:12.5px var(--mono);margin-top:10px;color:var(--s)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:currentColor}
+.big2{font:700 clamp(30px,3.4vw,44px)/1 var(--mono)}
+table{border-collapse:collapse;width:100%;font:13px var(--mono)}
+td,th{padding:6px 7px;border-bottom:1px solid var(--l);text-align:right;white-space:nowrap}th{color:var(--s);font-weight:400}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.files2 td{white-space:normal}.files2 td:first-child{white-space:nowrap;padding-right:14px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:10px;border-bottom:1px solid #333}
+.bars div{flex:1;background:var(--g);min-height:2px;position:relative}
+.bars div:hover{background:var(--y)}
+.ok{color:var(--g)}.ko{color:var(--r)}
+.chart svg{width:100%;display:block}
+.speed{margin-top:18px;font:13px var(--mono)}
+.speed .row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0}
+.speed .track{height:14px;background:#1a1a1a;position:relative}
+.speed .fill{height:100%}
+.speed .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--y)}
+.hex{font:14px/1.9 var(--mono);display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:8px}
+.hex span{padding:0 2px}
+.f0{background:#3a3a10;color:var(--y)}.f1{background:#16303d;color:var(--c)}.f2{background:#1d3a26;color:var(--g)}.f3{background:#3d1d1d;color:#ffb0b0}.f4{background:#2b2b2b;color:#ddd}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;font:12.5px var(--mono);margin-top:14px}
+.keys span{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px}
+.steps{counter-reset:s;display:grid;gap:12px;margin-top:28px}
+.step{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:14px;align-items:start;border:1px solid var(--l);background:#101010;padding:14px 16px}
+.step:before{counter-increment:s;content:counter(s);font:700 26px/1 var(--mono);color:var(--y)}
+.step code{display:block;font:13.5px var(--mono);color:var(--y);margin-top:6px;overflow-wrap:anywhere}
+.step p{margin:2px 0 0;color:#cfcfc8;font-size:15px}
+.copy{font:12px var(--mono);background:#1a1a1a;color:var(--t);border:1px solid #333;padding:8px 10px;cursor:pointer;min-height:36px}
+.copy:hover{border-color:var(--y)}
+ul.lim{columns:2;column-gap:40px;margin-top:24px;padding-left:18px}
+ul.lim li{break-inside:avoid;margin:0 0 12px;color:#cfcfc8}ul.lim b{color:var(--t)}
+.end{background:var(--y);color:var(--k)}
+.end .wrap{padding-top:56px;padding-bottom:56px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.end h2{margin:0;max-width:640px}
+.btn{display:inline-block;text-decoration:none;font:700 14px var(--mono);padding:13px 18px;border:2px solid var(--k);background:var(--k);color:var(--y)}
+footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
+@media(max-width:900px){.hero .wrap,.two,.two.ta,.two.tb,.two.tc{grid-template-columns:minmax(0,1fr)}.bar nav a:not(.on){display:none}.bar .wrap>span.s{display:none}.wrap{padding:0 18px}section{padding:56px 0}.nums{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.nums div{font-size:24px}.nums small{font-size:12px}ul.lim{columns:1}.step{grid-template-columns:2.2em minmax(0,1fr)}.step .copy{grid-column:2;justify-self:start}.files div{grid-template-columns:minmax(0,1fr) 3em}.files div span{grid-column:1/3;color:var(--s)}.keys{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><span><span class="dot"></span><b class="y">CAMERA-EOL</b></span><span class="s">de la démo à la ligne</span>
+<nav><a href="index.html">Récit</a><a href="station.html">Station en marche</a><a class="on" href="cellule.html">Sur la vraie ligne</a></nav></div></div>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="kick">UR5e · RTDE · GenICam · EEPROM · EuRoC</div>
+    <h1>Le même code pilote un vrai UR5e.</h1>
+    <p class="lead">La station ne sait pas d'où viennent ses images : simulateur, rendu Blender ou vrai capteur. Ce qu'il fallait en plus pour une vraie ligne est écrit et testé : pilotes, mise en service du robot, mesure de l'axe optique de chaque module, calibration écrite dans l'EEPROM du module, caméra-IMU sur un vrai enregistrement.</p>
+    <div class="nums" id="heroNums"></div>
+    <p class="mono" style="font-size:12px;margin-top:16px;opacity:.75">Répétition à blanc : vrais pilotes, cellule simulée volontairement différente de sa CAO. Pas encore essayé sur un vrai robot.</p>
+  </div>
+  <div class="arch">
+    <svg id="arch" viewBox="0 0 600 330" role="img" aria-label="Architecture : un seul code de station, trois mondes derrière la même interface"></svg>
+    <div class="hint" id="archHint">Choisir un monde pour voir ses fichiers</div>
+    <div class="files" id="files"></div>
+  </div>
+</div></header>
+
+<section id="mise-en-service"><div class="wrap">
+  <div class="lab">1 · Mise en service</div>
+  <h2>Le robot ne sait pas où est la mire. On le lui apprend en 17 vues.</h2>
+  <p class="big">Le pied de mire est posé à la main, le module est collé dans son nid avec un peu de biais : la vraie cellule n'est jamais sa CAO. Un module de référence montre la mire au robot sous 17 vues tournées autour des trois axes. Le calcul (forme fermée, puis moindres carrés sur les pixels) donne la caméra sur la bride et la mire dans le repère du robot. Ci-dessous, mêmes angles articulaires : là où la mire est vraiment, là où la CAO la croit, là où la cellule mesurée la croit.</p>
+  <div class="two">
+    <div class="panel">
+      <div class="tog" role="group" aria-label="Superposition">
+        <button id="tCad" class="on" aria-pressed="true">Prédiction CAO</button>
+        <button id="tMeas" aria-pressed="false">Après mise en service</button>
+      </div>
+      <div class="view"><canvas id="ov" width="1280" height="800" aria-label="Image vue par le module de référence, coins détectés et prédits"></canvas>
+        <div class="loupe"><canvas id="lp" width="300" height="300"></canvas></div></div>
+      <div class="legend"><span style="color:#5be38f">coins détectés dans l'image</span><span id="lgPred" style="color:#ff5a5a">coins prédits par la CAO</span></div>
+      <div class="mono s" style="font-size:12px;margin-top:6px" id="ovCap"></div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="lab">Écart de prédiction sur cette vue</div>
+        <div class="big2" id="ovErr" style="margin-top:8px"></div>
+        <div class="mono s" style="font-size:12.5px;margin-top:6px" id="ovErr2"></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="lab">Géométrie de la cellule</div>
+        <div class="scroll"><table id="geoT" style="margin-top:8px"></table></div>
+        <div class="mono s" style="font-size:12px;margin-top:10px" id="geoNote"></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="lab">Résidu de chaque vue (px)</div>
+        <div class="bars" id="bars"></div>
+        <div class="mono s" style="font-size:12px;margin-top:8px">Une vue nettement plus haute que les autres désigne une pose robot à vérifier.</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="robot"><div class="wrap">
+  <div class="lab">2 · Le robot</div>
+  <h2>Aucune vue ne part au robot sans avoir été vérifiée.</h2>
+  <p class="big">Chaque vue de la station devient une cible de bride, puis une solution articulaire, choisie au plus près de la précédente pour que le bras ne se retourne jamais entre deux prises. Avant le premier mouvement : atteinte au centième de millimètre, distance au banc au départ, à l'arrivée et tout le long du trajet articulaire, marge à la singularité du poignet. Une seule vue refusée, et la station ne démarre pas.</p>
+  <div class="two ta">
+    <div class="panel"><div class="lab">Plan vérifié sur la cellule mesurée · degrés</div><div class="scroll"><table id="planT" style="margin-top:8px"></table></div></div>
+    <div class="panel">
+      <div class="lab">Excitation caméra-IMU · 10 s en servoJ à 500 Hz</div>
+      <div class="chart"><svg id="exc" viewBox="0 0 460 230" aria-label="Angles des six articulations pendant l'excitation"></svg></div>
+      <div class="legend" id="excLeg" style="margin-top:2px"></div>
+      <div class="mono s" style="font-size:12px">angle de chaque articulation, relatif au départ</div>
+      <div class="speed" id="speed"></div>
+      <p class="mono s" style="font-size:12px;margin-top:12px" id="excNote"></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="axe"><div class="wrap">
+  <div class="lab">3 · L'axe optique de chaque module</div>
+  <h2>Le robot devient un instrument : chaque module repart avec son axe optique mesuré.</h2>
+  <p class="big">Le nid tient le module par ses appuis de montage. Une fois la mire connue dans le repère du robot, la seule inconnue de chaque vue de production est la caméra dans son nid. Les 21 vues de la station la donnent au passage, sans prise de plus : c'est l'orientation du capteur par rapport à la mécanique du module, l'a priori caméra-corps dont le filtre de navigation a besoin.</p>
+  <div class="two tb">
+    <div class="panel"><svg id="bs" viewBox="0 0 420 420" style="width:100%;max-width:520px;display:block;margin:auto" aria-label="Écart de l'axe optique, vrai et mesuré"></svg></div>
+    <div>
+      <div class="panel"><div class="scroll"><table id="bsT"></table></div></div>
+      <p class="big" style="font-size:16px;margin-top:18px" id="bsTxt"></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="eeprom"><div class="wrap">
+  <div class="lab">4 · Ce que le module emporte</div>
+  <h2>La calibration voyage dans le module, pas dans un fichier qu'on perd.</h2>
+  <p class="big">Le module change de drone, le calculateur est reflashé : la calibration doit vivre dans le module. Elle est écrite dans son EEPROM page par page, relue en entier et comparée octet par octet. À la lecture, une seule vérification ratée et le module est traité comme non calibré, jamais comme « probablement bon ».</p>
+  <div class="two tc">
+    <div class="panel">
+      <div class="lab">En-tête relu dans l'EEPROM du module PR-0101 (32 octets)</div>
+      <div class="hex" id="hex"></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="panel">
+      <div class="lab">Fichiers livrés avec chaque module</div>
+      <table class="files2" style="margin-top:8px">
+        <tr><td>calibration.json</td><td class="s">JSON canonique, sha256 reproductible</td></tr>
+        <tr><td>camera_opencv.yaml</td><td class="s">OpenCV FileStorage</td></tr>
+        <tr><td>camchain_kalibr.yaml</td><td class="s">Kalibr, OpenVINS, VINS-Fusion</td></tr>
+        <tr><td>certificate.json</td><td class="s">verdict, critères, versions</td></tr>
+        <tr><td>boresight.json</td><td class="s">axe optique ± incertitude</td></tr>
+        <tr><td>camchain-imucam.yaml</td><td class="s">T_cam_imu, timeshift</td></tr>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+<section id="installer"><div class="wrap">
+  <div class="lab">5 · Installer et lancer</div>
+  <h2>Six commandes, dans cet ordre.</h2>
+  <p class="big">Les lignes du fichier de cellule à remplir sont marquées <span class="mono y">EDIT</span> : adresse du robot, producteur GenTL de la caméra, commandes du contrôleur d'éclairage, bus I2C. Guide complet dans <span class="mono">docs/PRODUCTION.md</span>.</p>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section id="limites"><div class="wrap">
+  <div class="lab">6 · Ce qui reste à prouver</div>
+  <h2>Dit franchement.</h2>
+  <ul class="lim">
+    <li><b>Aucun essai sur un vrai UR5e ni sur une vraie caméra industrielle.</b> Les pilotes suivent la documentation de ur_rtde et de harvesters, et sont testés contre des faux qui en imitent l'interface. Premier jour sur la vraie cellule : <span class="mono">cell check-plan</span>, puis <span class="mono">commission</span> deux fois pour mesurer la vraie dispersion.</li>
+    <li><b>Incertitude main-œil optimiste.</b> Elle ne voit que le bruit des pixels : 0,014 mm annoncés, 0,064 mm réels, parce que la répétabilité du robot (0,03 mm simulés) n'est pas dans le modèle.</li>
+    <li><b>Précision absolue du robot.</b> Le calcul suppose la cinématique du contrôleur exacte. Le résidu par vue de la mise en service montre ce qu'il en reste.</li>
+    <li><b>Optiques très grand angle.</b> Modèle sténopé + distorsion radiale et tangentielle. Au-delà d'environ 120° de champ, il faut le modèle fisheye équidistant : pas encore fait.</li>
+    <li><b>Caméra-IMU.</b> Rotation, horloge et biais gyro seulement. Bras de levier et accéléromètre : plan du module ou Kalibr.</li>
+    <li><b>Température.</b> La focale d'un objectif M12 bouge avec la température : vérification en étuve sur échantillon, pas en ligne.</li>
+  </ul>
+</div></section>
+
+<div class="end"><div class="wrap"><h2>Voir un module passer en station, image par image.</h2><a class="btn" href="station.html">▶ Station en marche</a></div></div>
+<footer><div class="wrap">Tous les chiffres viennent de <span class="y">python -m cameraeol cell dry-run</span> et de <span class="y">tools/export_cell.py</span>. Tests : <span class="y">python tests/run_tests.py cell camimu</span>. UR5e : modèle MuJoCo Menagerie (BSD-3).</div></footer>
+
+<script src="media/cell.js"></script>
+<script>
+{
+const C = window.CELL;
+const $ = id => document.getElementById(id);
+const fr = (v, d = 2) => Number(v).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const cm = C.commissioning, P = C.production, ov = C.overlay;
+
+// ---------------------------------------------------------------- hero numbers
+$("heroNums").innerHTML = [
+  [fr(cm.measured_error.camera[0], 2) + " mm", `caméra sur la bride après mise en service (CAO : ${fr(cm.cad_error.camera[0], 1)} mm)`],
+  [fr(P.measured.boresight.error_deg, 3) + "°", "erreur sur l'axe optique de chaque module"],
+  [C.plan.filter(r => r.ok).length + "/" + C.plan.length, "vues vérifiées avant tout mouvement du robot"],
+].map(([n, t]) => `<div>${n}<small>${t}</small></div>`).join("");
+
+// ---------------------------------------------------------------- architecture
+const worlds = [
+  {k: 0, x: 18, t: "Simulateur", s: ["50 modules", "défauts cachés"], g: 2},
+  {k: 1, x: 214, t: "Blender", s: ["cellule UR5e", "photoréaliste"], g: -1},
+  {k: 2, x: 410, t: "Vraie cellule", s: ["UR5e · GenICam", "éclairage · EEPROM"], g: 1},
+];
+const blender = [["blender/cell_plan.py", "plan du UR5e, cinématique partagée"], ["blender/build_scene.py", "scène Cycles, matériaux, film"],
+  ["blender/photoreal_station.py", "la vraie station sur les rendus"], ["blender/camimu_demo.py", "caméra-IMU sur images rendues"],
+  ["blender/export_web.py", "export des pages"]];
+const sum = g => C.code[g].files.reduce((a, f) => a + f.lines, 0);
+function drawArch(sel) {
+  const box = (x, y, w, h, fill, stroke, txt, sub, col, subcol = "#8b8b84") =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>` +
+    `<text x="${x + w / 2}" y="${y + 24}" text-anchor="middle" fill="${col}" font-size="15" font-weight="700">${txt}</text>` +
+    sub.map((s, i) => `<text x="${x + w / 2}" y="${y + 44 + i * 16}" text-anchor="middle" fill="${subcol}" font-size="11.5">${s}</text>`).join("");
+  let h = box(150, 4, 300, 92, "#f4ff52", "#f4ff52", "Station",
+    [`${sum(0)} lignes · calcul, contrôle, jugement`, "ne lit jamais la vérité", "même code partout, zéro ligne changée"], "#0a0a0a", "#3a3a10");
+  h += `<rect x="60" y="120" width="480" height="38" fill="#101010" stroke="#f4ff52" stroke-dasharray="4 3"/>`;
+  h += `<text x="300" y="144" text-anchor="middle" fill="#f4ff52" font-size="12.5">HAL : CameraDevice · Positioner · Lighting · Clock</text>`;
+  h += `<line x1="300" y1="96" x2="300" y2="120" stroke="#f4ff52" stroke-width="2"/>`;
+  worlds.forEach(w => {
+    const on = sel === w.k;
+    h += `<line x1="${w.x + 86}" y1="158" x2="${w.x + 86}" y2="196" stroke="${on ? "#f4ff52" : "#444"}" stroke-width="2"/>`;
+    h += `<g data-k="${w.k}" style="cursor:pointer" tabindex="0" role="button" aria-label="${w.t}">` +
+      box(w.x, 196, 172, 92, on ? "#1d1d0a" : "#101010", on ? "#f4ff52" : "#333", w.t, w.s, on ? "#f4ff52" : "#e8e8e2") + `</g>`;
+  });
+  h += `<text x="300" y="316" text-anchor="middle" fill="#8b8b84" font-size="11">${sum(1)} lignes pour la vraie cellule, testées contre des faux matériels</text>`;
+  $("arch").innerHTML = h;
+  $("arch").querySelectorAll("g[data-k]").forEach(g => {
+    const go = () => { drawArch(+g.dataset.k); showFiles(+g.dataset.k); };
+    g.addEventListener("click", go);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+}
+function showFiles(k) {
+  const w = worlds[k];
+  const list = w.g < 0 ? blender.map(([f, r]) => ({file: f, lines: "", role: r})) : C.code[w.g].files;
+  $("archHint").textContent = w.t + " : " + list.length + " fichiers";
+  $("files").innerHTML = list.map(f => `<div><b>${esc(f.file)}</b><i>${f.lines ? f.lines + " l." : ""}</i><span>${esc(f.role)}</span></div>`).join("");
+}
+drawArch(2); showFiles(2);
+
+// ---------------------------------------------------------------- overlay
+const ovc = $("ov"), octx = ovc.getContext("2d"), lp = $("lp"), lctx = lp.getContext("2d");
+const img = new Image();
+let mode = "cad", focus = null;
+img.onload = () => { focus = ov.detected[Math.floor(ov.detected.length / 2)]; drawOv(); };
+img.src = "media/cell-overlay.jpg";
+function pts(ctx, arr, col, r, sx = 1, ox = 0, oy = 0) {
+  ctx.strokeStyle = col; ctx.lineWidth = 2;
+  arr.forEach(([x, y]) => { ctx.beginPath(); ctx.arc((x - ox) * sx, (y - oy) * sx, r, 0, 7); ctx.stroke(); });
+}
+function drawOv() {
+  octx.drawImage(img, 0, 0, 1280, 800);
+  const pred = mode === "cad" ? ov.cad : ov.measured, col = mode === "cad" ? "#ff5a5a" : "#58c4ff";
+  pts(octx, ov.detected, "#5be38f", 9);
+  pts(octx, pred, col, 5);
+  if (mode === "cad") {
+    octx.strokeStyle = "#ff5a5a88"; octx.lineWidth = 1.5;
+    ov.detected.forEach(([x, y], i) => { octx.beginPath(); octx.moveTo(x, y); octx.lineTo(pred[i][0], pred[i][1]); octx.stroke(); });
+  }
+  const Z = 6, half = 150 / Z, [fx, fy] = focus;
+  document.querySelector(".loupe").classList.toggle("left", fx > 640);
+  octx.strokeStyle = "#f4ff52"; octx.lineWidth = 2; octx.strokeRect(fx - half, fy - half, 2 * half, 2 * half);
+  lctx.imageSmoothingEnabled = false;
+  lctx.fillStyle = "#000"; lctx.fillRect(0, 0, 300, 300);
+  lctx.drawImage(img, fx - half, fy - half, 2 * half, 2 * half, 0, 0, 300, 300);
+  const near = a => a.filter(([x, y]) => Math.abs(x - fx) < half + 20 && Math.abs(y - fy) < half + 20);
+  pts(lctx, near(ov.detected), "#5be38f", 14, 2 * Z / 2, fx - half, fy - half);
+  pts(lctx, near(pred), col, 7, 2 * Z / 2, fx - half, fy - half);
+  const e = mode === "cad" ? ov.err_cad_px : ov.err_measured_px;
+  $("ovErr").innerHTML = mode === "cad" ? `<span class="r">${fr(e, 1)} px</span>` : `<span class="c">${fr(e, 2)} px</span>`;
+  $("ovErr2").textContent = mode === "cad"
+    ? `la plus touchée des vues où la mire est au centre ; sur les ${C.he_views} vues, de ${fr(ov.cad_err_all_px[0], 1)} à ${fr(ov.cad_err_all_px[2], 1)} px, médiane ${fr(ov.cad_err_all_px[1], 1)} px`
+    : `même vue, mêmes angles du robot : la prédiction tombe sur les coins détectés`;
+  $("lgPred").textContent = mode === "cad" ? "coins prédits par la CAO" : "coins prédits par la cellule mesurée";
+  $("lgPred").style.color = col;
+}
+$("ovCap").textContent = `module de référence, vue ${ov.label}, ${ov.corners} coins · loupe ×6 : cliquer dans l'image pour la déplacer`;
+ovc.addEventListener("click", e => {
+  const r = ovc.getBoundingClientRect();
+  focus = [(e.clientX - r.left) / r.width * 1280, (e.clientY - r.top) / r.height * 800];
+  drawOv();
+});
+const setMode = m => { mode = m; $("tCad").classList.toggle("on", m === "cad"); $("tMeas").classList.toggle("on", m !== "cad");
+  $("tCad").setAttribute("aria-pressed", m === "cad"); $("tMeas").setAttribute("aria-pressed", m !== "cad"); if (img.complete) drawOv(); };
+$("tCad").onclick = () => setMode("cad"); $("tMeas").onclick = () => setMode("meas");
+
+const R = cm.result;
+$("geoT").innerHTML = `<tr><th>erreur</th><th>CAO</th><th>mesurée</th></tr>` +
+  `<tr><td>caméra / bride</td><td class="r">${fr(cm.cad_error.camera[0], 2)} mm<br>${fr(cm.cad_error.camera[1], 2)}°</td><td class="g">${fr(cm.measured_error.camera[0], 3)} mm<br>${fr(cm.measured_error.camera[1], 4)}°</td></tr>` +
+  `<tr><td>mire / robot</td><td class="r">${fr(cm.cad_error.board[0], 2)} mm<br>${fr(cm.cad_error.board[1], 2)}°</td><td class="g">${fr(cm.measured_error.board[0], 3)} mm<br>${fr(cm.measured_error.board[1], 4)}°</td></tr>`;
+$("geoNote").textContent = `${R.n_views} vues, résidu ${fr(R.rms_px, 3)} px, rotation balayée ${fr(R.rotation_spread_deg, 0)}°. Erreurs contre la vérité de la cellule simulée. Incertitude annoncée : ${fr(R.sigma.cam_mm, 3)} mm sur la caméra, optimiste, car elle ne voit pas la répétabilité du robot.`;
+const mx = Math.max(...R.per_view_px);
+$("bars").innerHTML = R.per_view_px.map((v, i) => `<div style="height:${v / mx * 100}%" title="vue ${i} : ${fr(v, 3)} px"></div>`).join("");
+
+// ---------------------------------------------------------------- plan table
+$("planT").innerHTML = `<tr><th>vue</th><th>base</th><th>épaule</th><th>coude</th><th>poignet 1</th><th>poignet 2</th><th>poignet 3</th><th>banc</th><th>|sin q5|</th><th></th></tr>` +
+  C.plan.map(r => `<tr><td>${esc(r.label)}</td>${r.q_deg.map(v => `<td>${fr(v, 1)}</td>`).join("")}<td>${fr(r.path_cm, 1)} cm</td><td>${fr(r.wrist, 2)}</td><td class="${r.ok ? "ok" : "ko"}">${r.ok ? "OK" : "refusée"}</td></tr>`).join("");
+
+// ---------------------------------------------------------------- excitation chart
+const E = C.excitation, ex = $("exc");
+const drawExc = () => {
+  const W = 460, H = 230, L = 34, B = 24, R0 = 18, n = E.q_deg.length;
+  const rel = E.q_deg.map(q => q.map((v, j) => v - E.q_deg[0][j]));
+  let lo = Infinity, hi = -Infinity; rel.forEach(q => q.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); }));
+  const X = i => L + i / (n - 1) * (W - L - R0), Y = v => 8 + (hi - v) / (hi - lo) * (H - B - 8);
+  const cols = ["#f4ff52", "#5be38f", "#58c4ff", "#ff9f43", "#ff5a5a", "#c39bff"];
+  const names = ["base", "épaule", "coude", "poignet 1", "poignet 2", "poignet 3"];
+  let h = `<line x1="${L}" y1="${Y(0)}" x2="${W - 6}" y2="${Y(0)}" stroke="#333"/>`;
+  [Math.ceil(lo / 10) * 10, 0, Math.floor(hi / 10) * 10].forEach(v => { h += `<text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#8b8b84" font-size="10">${v}°</text>`; });
+  for (let s = 0; s <= 10; s += 2) h += `<text x="${X(s / 10 * (n - 1))}" y="${H - 6}" text-anchor="middle" fill="#8b8b84" font-size="10">${s} s</text>`;
+  for (let j = 0; j < 6; j++) h += `<polyline fill="none" stroke="${cols[j]}" stroke-width="1.6" points="${rel.map((q, i) => X(i).toFixed(1) + "," + Y(q[j]).toFixed(1)).join(" ")}"/>`;
+  ex.innerHTML = h;
+  $("excLeg").innerHTML = names.map((nm, j) => `<span style="color:${cols[j]}">${nm}</span>`).join("");
+};
+drawExc();
+const vmax = Math.max(E.refused.peak, E.peak, E.limit / 0.8) * 1.05;
+$("speed").innerHTML = [[`depuis ${E.refused.label}`, E.refused.peak, false], [`depuis ${E.centre}`, E.peak, true]].map(([n, v, ok]) =>
+  `<div class="row"><span>${n}</span><div class="track"><div class="fill" style="width:${v / vmax * 100}%;background:${ok ? "#5be38f" : "#ff5a5a"}"></div>` +
+  `<div class="lim" style="left:${E.limit / vmax * 100}%"></div></div><span class="${ok ? "ok" : "ko"}">${fr(v, 2)} rad/s</span></div>`).join("") +
+  `<div class="mono s" style="font-size:12px">trait jaune : plafond de ${fr(E.limit, 2)} rad/s, 80 % de la limite du UR5e</div>`;
+$("excNote").textContent = `Vitesse articulaire maximale de chaque excitation. Depuis ${E.refused.label}, refusée avant d'être envoyée. Depuis ${E.centre} : acceptée, poignet à |sin q5| ≥ ${fr(E.wrist_min, 2)}. Pendant les 10 s, le module enregistre caméra et IMU sur sa propre horloge, au format EuRoC.`;
+
+// ---------------------------------------------------------------- boresight
+const bm = P.measured.boresight, bc = P.cad.boresight;
+const drawBs = () => {
+  const S = 420, c = S / 2, k = 85;  // 85 px per degree
+  const p = d => [c + d[0] * k, c - d[1] * k];
+  let h = "";
+  for (let r = 0.5; r <= 2; r += 0.5) h += `<circle cx="${c}" cy="${c}" r="${r * k}" fill="none" stroke="${r === 1.5 ? "#f4ff52" : "#262626"}" ${r === 1.5 ? 'stroke-dasharray="5 4"' : ""}/>`;
+  h += `<line x1="10" y1="${c}" x2="${S - 10}" y2="${c}" stroke="#333"/><line x1="${c}" y1="10" x2="${c}" y2="${S - 10}" stroke="#333"/>`;
+  h += `<text x="${c + 1.5 * k * 0.71 + 6}" y="${c - 1.5 * k * 0.71 - 6}" fill="#f4ff52" font-size="11">limite 1,5°</text>`;
+  h += `<text x="${S - 12}" y="${c + 28}" text-anchor="end" fill="#8b8b84" font-size="11">rotation x (°)</text><text x="${c + 6}" y="20" fill="#8b8b84" font-size="11">rotation y (°)</text>`;
+  [0.5, 1, 2].forEach(r => { h += `<text x="${c + r * k}" y="${c + 14}" text-anchor="middle" fill="#555" font-size="10">${fr(r, 1)}</text>`; });
+  const [tx, ty] = p(bm.truth_xyz_deg), [mx2, my] = p(bm.deviation_xyz_deg), [cx2, cy] = p(bc.deviation_xyz_deg);
+  h += `<line x1="${c}" y1="${c}" x2="${cx2}" y2="${cy}" stroke="#ff5a5a" stroke-dasharray="3 3"/>`;
+  h += `<circle cx="${cx2}" cy="${cy}" r="7" fill="#ff5a5a"/><text x="${cx2 + 4}" y="${cy - 14}" text-anchor="end" fill="#ff5a5a" font-size="12">sans mise en service</text>`;
+  h += `<line x1="${tx - 12}" y1="${ty}" x2="${tx + 12}" y2="${ty}" stroke="#e8e8e2" stroke-width="2"/><line x1="${tx}" y1="${ty - 12}" x2="${tx}" y2="${ty + 12}" stroke="#e8e8e2" stroke-width="2"/>`;
+  h += `<circle cx="${mx2}" cy="${my}" r="5" fill="#5be38f"/><text x="${mx2 + 12}" y="${my + 18}" fill="#5be38f" font-size="12">mesuré</text><text x="${tx - 14}" y="${ty - 14}" text-anchor="end" fill="#e8e8e2" font-size="12">vrai</text>`;
+  $("bs").innerHTML = h;
+};
+drawBs();
+$("bsT").innerHTML = `<tr><th></th><th>axe optique</th><th>erreur</th><th>résidu</th></tr>` +
+  `<tr><td>vrai (simulé)</td><td>${fr(bm.truth_deg, 3)}°</td><td></td><td></td></tr>` +
+  `<tr><td>après mise en service</td><td class="g">${fr(bm.deviation_deg, 3)}° ± ${fr(bm.sigma_deg, 3)}</td><td class="g">${fr(bm.error_deg, 3)}°</td><td class="g">${fr(bm.rms_px, 3)} px</td></tr>` +
+  `<tr><td>sur la CAO</td><td class="r">${fr(bc.deviation_deg, 2)}°</td><td class="r">${fr(bc.error_deg, 2)}°</td><td class="r">${fr(bc.rms_px, 2)} px</td></tr>`;
+$("bsTxt").innerHTML = `Les deux passages donnent un module <b>CONFORME</b> : les intrinsèques ne dépendent pas de la mise en service. L'axe optique, si. Sans elle, il est faux de ${fr(bc.error_deg, 1)}°, mais la station le voit d'elle-même : le résidu passe de ${fr(bm.rms_px, 2)} à ${fr(bc.rms_px, 1)} px. Au-delà de 1,5°, le module est refusé.`;
+
+// ---------------------------------------------------------------- EEPROM
+const bytes = P.measured.eeprom.header_hex.split(" ");
+const fields = [[0, 4, "f0", "magic « CEOL »"], [4, 6, "f1", "version du format : 1"], [6, 8, "f1", "drapeaux : compressé"],
+  [8, 12, "f2", ""], [12, 16, "f3", ""], [16, 32, "f4", "16 premiers octets du sha256 de la calibration"]];
+const le = (a, b) => parseInt(bytes.slice(a, b).reverse().join(""), 16);
+fields[3][3] = `longueur : ${le(8, 12)} octets compressés`;
+fields[4][3] = `CRC-32 : 0x${le(12, 16).toString(16).padStart(8, "0")}`;
+$("hex").innerHTML = bytes.map((b, i) => `<span class="${fields.find(f => i >= f[0] && i < f[1])[2]}">${b}</span>`).join("") +
+  `<span class="s">… ${le(8, 12)} octets de calibration</span>`;
+$("keys").innerHTML = fields.filter((f, i) => i !== 2).map(f => `<div><span class="${f[2]}"></span>${esc(f[3])}</div>`).join("") +
+  `<div><span style="background:#5be38f"></span>${P.measured.eeprom.bytes} octets sur 8 192, relus et vérifiés : ${P.measured.eeprom.verified ? "oui" : "non"}</div>`;
+
+// ---------------------------------------------------------------- install steps
+const steps = [
+  ["python -m pip install -e .[cell]", "numpy, OpenCV, SciPy, plus ur_rtde, harvesters, pyserial, smbus2. Installer aussi le producteur GenTL (.cti) du fabricant de la caméra."],
+  ["python -m cameraeol cell check-plan", "Les 21 vues sur la CAO, sans matériel : atteinte, banc, trajet, poignet."],
+  ["python -m cameraeol cell commission", "Module de référence dans le nid : 17 vues, caméra sur la bride et mire dans le repère robot, avec leurs incertitudes."],
+  ["python -m cameraeol repeat", "Capabilité du moyen de mesure : Cg et Cgk ≥ 1,33 avant de juger une seule pièce."],
+  ["python -m cameraeol cell run", "Production : 21 vues, calibration, verdict, écriture et relecture de l'EEPROM, axe optique."],
+  ["python -m cameraeol cell excite", "Caméra-IMU : le robot joue l'excitation vérifiée, puis python -m cameraeol camimu sur l'enregistrement."],
+];
+$("steps").innerHTML = steps.map(([c, t]) => `<div class="step"><div><code>${esc(c)}</code><p>${esc(t)}</p></div><button class="copy" data-c="${esc(c)}">Copier</button></div>`).join("");
+$("steps").querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = "Copié"; } catch (e) { b.textContent = "Sélectionner"; }
+  setTimeout(() => { b.textContent = "Copier"; }, 1500);
+}));
+}
+</script>
+</body>
+</html>

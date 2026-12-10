@@ -1,0 +1,19 @@
+%YAML:1.0
+---
+serial: GOLDEN-001-R14
+image_width: 1280
+image_height: 800
+camera_matrix: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [ 640.95490893843089, 0., 637.51155883942351, 0.,
+       640.71647787090626, 402.3025369395238, 0., 0., 1. ]
+distortion_model: plumb_bob
+distortion_coefficients: !!opencv-matrix
+   rows: 1
+   cols: 5
+   dt: d
+   data: [ -0.28129141059913304, 0.071102526622270457,
+       0.00013501974952996685, -7.4346801679163113e-05, 0. ]
+reprojection_rms_px: 0.083582348413853771

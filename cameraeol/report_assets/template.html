@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station de fin de ligne · modules caméra</title>
+<meta name="claude:search" content="Tableau de bord sombre d'une station de test de fin de ligne pour modules caméra : un lot de modules calibrés, leurs verdicts conforme, rejeté ou à reprendre, et la comparaison à la vérité cachée. On choisit un module, on rejoue son passage en station image par image, on lit les critères, les statistiques du lot, une carte de contrôle et la répétabilité du banc.">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span><div><b>Station de fin de ligne</b><small>calibration et test des modules caméra</small></div></div>
+  <div class="meta" id="meta"></div>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="row2">
+    <div class="card" id="truthcard"></div>
+    <div class="card" id="benchcard"></div>
+  </section>
+  <section class="workspace">
+    <div class="card fleet">
+      <div class="cardhead"><h2>Lot</h2><div class="filters" id="filters"></div></div>
+      <div id="grid" class="grid"></div>
+      <div class="legend"><span class="sw pass"></span>conforme <span class="sw fail"></span>rejeté <span class="sw retest"></span>à reprendre <span class="sw marg"></span>marginal</div>
+      <div id="failbars"></div>
+    </div>
+    <div class="card unit" id="unit"></div>
+  </section>
+  <section class="card" id="stats"></section>
+  <section class="card" id="repeat"></section>
+  <section class="card" id="real"></section>
+  <section class="row2"><div class="card" id="code"></div><div class="card" id="sabotage"></div></section>
+  <section class="card" id="replay"></section>
+</main>
+<footer>Toutes les données de cette page sont simulées. Aucune donnée réelle d'un fabricant.</footer>
+<script>/*__DATA__*/</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

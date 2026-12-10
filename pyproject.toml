@@ -1,0 +1,26 @@
+[project]
+name = "cameraeol"
+version = "1.1.0"
+description = "End-of-line calibration and test station for camera modules"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "opencv-python>=4.8", "scipy>=1.11"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+robot = ["ur_rtde>=1.5"]            # Universal Robots e-Series through RTDE
+camera = ["harvesters>=1.4"]        # GigE Vision / USB3 Vision through GenTL (+ the vendor .cti producer)
+lighting = ["pyserial>=3.5"]        # light controller on RS-232 (TCP needs nothing)
+eeprom = ["smbus2>=0.4"]            # module EEPROM on Linux i2c-dev
+cell = ["ur_rtde>=1.5", "harvesters>=1.4", "pyserial>=3.5", "smbus2>=0.4"]
+
+[project.scripts]
+cameraeol = "cameraeol.cli:main"
+
+[tool.setuptools]
+packages = ["cameraeol", "cameraeol.drivers"]
+
+[tool.setuptools.package-data]
+cameraeol = ["report_assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

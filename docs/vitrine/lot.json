@@ -1,0 +1,222 @@
+{
+ "lot": "DEMO",
+ "product": "CAM-NAV-A",
+ "product_description": "Nav camera module, 1280x800 mono global shutter, ~108 deg HFOV",
+ "limits_sha256": "99b4e0150f96f4079f84ee2d1ef0ab0d564672d203005e13371dca0591706c2d",
+ "limits": {
+  "frame_min_corners": 12,
+  "frame_max_saturated": 0.002,
+  "frame_max_blur_anisotropy": 1.22,
+  "frame_blur_outlier_ratio": 1.2,
+  "min_views": 14,
+  "coverage_min": 0.7,
+  "focal_sigma_max_px": 0.6,
+  "principal_point_sigma_max_px": 0.6,
+  "reproj_rms_max_px": 0.2,
+  "holdout_rms_max_px": 0.25,
+  "focal_rel_tol": 0.015,
+  "aspect_tol": 0.004,
+  "principal_point_tol_px": 12.0,
+  "k1_min": -0.32,
+  "k1_max": -0.24,
+  "k2_min": 0.03,
+  "k2_max": 0.11,
+  "tangential_max": 0.002,
+  "edge_width_max_px": 2.8,
+  "relative_illumination_min": 0.42,
+  "blemish_max": 0,
+  "blemish_depth": 0.07,
+  "blemish_min_area_px": 12,
+  "hot_pixel_dn": 45,
+  "hot_pixels_max": 25,
+  "flat_level_min_dn": 60,
+  "flat_level_max_dn": 200,
+  "guard_band_sigma": 2.0
+ },
+ "nominal": {
+  "width": 1280,
+  "height": 800,
+  "fx": 640.0,
+  "fy": 640.0,
+  "cx": 640.0,
+  "cy": 400.0,
+  "k1": -0.28,
+  "k2": 0.07,
+  "p1": 0.0,
+  "p2": 0.0,
+  "k3": 0.0
+ },
+ "software": "1.0.0",
+ "timestamp": "2026-12-10T13:16:04+00:00",
+ "station": "EOL-CAM-01",
+ "truth_sha256": "adecf22db0f57fbd91afc3ffd58792e5bfb96bcd44130a90d717aab2d3cd7207",
+ "truth_source": "blind:pieges-demo.toml",
+ "faults": {
+  "motion_blur_prob": 0.07,
+  "glare_prob": 0.05,
+  "target_stretch": [
+   1.0,
+   1.0
+  ]
+ },
+ "n": 50,
+ "shift": {
+  "timestamp": "2026-12-10T13:15:43+00:00",
+  "operator": "Kevin",
+  "software": "1.0.0+e2c6a67",
+  "code_sha256": "26dd12910d6d16d975506119d5b0bc189d184b0223a857a1c19049d3680273ba",
+  "code_verified": true,
+  "dev": false,
+  "ok": true
+ },
+ "ignore_golden": false,
+ "golden": {
+  "ok": true,
+  "serial": "GOLDEN-001",
+  "deltas": [
+   {
+    "param": "fx",
+    "delta": 0.1445012124763707,
+    "limit": 1.5,
+    "ok": true
+   },
+   {
+    "param": "fy",
+    "delta": 0.17354573198929302,
+    "limit": 1.5,
+    "ok": true
+   },
+   {
+    "param": "cx",
+    "delta": 0.030145944431183125,
+    "limit": 1.5,
+    "ok": true
+   },
+   {
+    "param": "cy",
+    "delta": 0.04129051634805592,
+    "limit": 1.5,
+    "ok": true
+   },
+   {
+    "param": "k1",
+    "delta": -9.216185147525868e-05,
+    "limit": 0.004,
+    "ok": true
+   }
+  ],
+  "verdict": "PASS",
+  "failures": [],
+  "rms_px": 0.08394815004293761,
+  "reason": ""
+ },
+ "units": [
+  "DEMO-001",
+  "DEMO-002",
+  "DEMO-003",
+  "DEMO-004",
+  "DEMO-005",
+  "DEMO-006",
+  "DEMO-007",
+  "DEMO-008",
+  "DEMO-009",
+  "DEMO-010",
+  "DEMO-011",
+  "DEMO-012",
+  "DEMO-013",
+  "DEMO-014",
+  "DEMO-015",
+  "DEMO-016",
+  "DEMO-017",
+  "DEMO-018",
+  "DEMO-019",
+  "DEMO-020",
+  "DEMO-021",
+  "DEMO-022",
+  "DEMO-023",
+  "DEMO-024",
+  "DEMO-025",
+  "DEMO-026",
+  "DEMO-027",
+  "DEMO-028",
+  "DEMO-029",
+  "DEMO-030",
+  "DEMO-031",
+  "DEMO-032",
+  "DEMO-033",
+  "DEMO-034",
+  "DEMO-035",
+  "DEMO-036",
+  "DEMO-037",
+  "DEMO-038",
+  "DEMO-039",
+  "DEMO-040",
+  "DEMO-041",
+  "DEMO-042",
+  "DEMO-043",
+  "DEMO-044",
+  "DEMO-045",
+  "DEMO-046",
+  "DEMO-047",
+  "DEMO-048",
+  "DEMO-049",
+  "DEMO-050"
+ ],
+ "summary": {
+  "n": 50,
+  "pass": 37,
+  "fail": 13,
+  "retest": 0,
+  "first_pass_yield": 0.74,
+  "cycle_mean_s": 38.9888,
+  "cycle_p95_s": 41.5755,
+  "frames_retaken": 141,
+  "failure_codes": {
+   "PP_OFFSET": 2,
+   "SHARPNESS": 2,
+   "TANGENTIAL": 2,
+   "BLEMISH": 3,
+   "FOCAL": 3,
+   "HOT_PIXELS": 1,
+   "K1": 2,
+   "SHADING": 1
+  },
+  "cpk": {
+   "fx": {
+    "mean": 639.528328626764,
+    "std": 1.8320895299332616,
+    "lsl": 630.4,
+    "usl": 649.5999999999999,
+    "cpk": 1.6608228796723699
+   },
+   "cx": {
+    "mean": 640.1279837071543,
+    "std": 3.335794076683689,
+    "lsl": 628.0,
+    "usl": 652.0,
+    "cpk": 1.1863258562459391
+   },
+   "cy": {
+    "mean": 400.1805873527389,
+    "std": 2.7683610062212702,
+    "lsl": 388.0,
+    "usl": 412.0,
+    "cpk": 1.4231540636860147
+   },
+   "k1": {
+    "mean": -0.2797093215709288,
+    "std": 0.006336896193948377,
+    "lsl": -0.32,
+    "usl": -0.24,
+    "cpk": 2.0887892303306947
+   },
+   "k2": {
+    "mean": 0.06907378376636629,
+    "std": 0.005590450082490338,
+    "lsl": 0.03,
+    "usl": 0.11,
+    "cpk": 2.32979355805048
+   }
+  }
+ }
+}

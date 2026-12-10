@@ -1,0 +1,50 @@
+# Robot cell for the end-of-line station: UR5e carrying the module, ChArUco target on a fixed stand.
+# Values marked EDIT come from the real installation. Geometry below is the CAD; commissioning
+# (`python -m cameraeol cell commission`) replaces it with measured values in commissioning/handeye.json.
+
+[cell]
+id = "EOL-CAM-01"
+product = "cam-nav-a"
+handeye = "commissioning/handeye.json"      # written by commissioning; the station refuses to run without it
+bench_z = 0.0                               # bench top in the robot base frame (robot bolted on the bench)
+clearance_m = 0.06                          # every link origin at least this far above the bench, also along moves
+q_home = [1.5708, -1.9, 1.9, -1.55, -1.57, 0.0]
+boresight_max_deg = 1.5                     # module optical axis vs its mounting datums (nest), FAIL above
+
+[nominal]                                   # CAD, robot base frame, metres / degrees (rotation vector)
+board_origin_m = [-0.165, 1.0, 0.67]        # top-left corner of the printed chessboard
+board_rotvec_deg = [-90.0, 0.0, 0.0]        # board x right, y down, z away from the robot
+flange_cam_m = [0.0, 0.0, 0.092]            # optical centre on the flange axis, 92 mm out
+flange_cam_rotvec_deg = [0.0, 0.0, 90.0]
+
+[robot]
+driver = "ur_rtde"
+host = "192.168.1.10"                       # EDIT
+speed = 0.8                                 # rad/s, moveJ; the safety configuration on the pendant caps it anyway
+acc = 1.2
+
+[camera]
+driver = "genicam"                          # "genicam" (GigE/USB3 Vision) or "uvc" (USB webcam-class module)
+cti = "C:/Program Files/Vendor/GenTL/producer.cti"   # EDIT: the camera vendor's GenTL producer
+exposure_us = 1500
+gain_db = 0.0
+pixel_format = "Mono8"
+average = 2                                 # frames averaged per view (noise / sqrt(2))
+uvc_index = 0                               # only for driver = "uvc"
+
+[storage]
+kind = "eeprom"                             # "eeprom" (module I2C EEPROM) or "file"
+i2c_bus = 1                                 # EDIT: bus seen by the companion computer / USB-I2C adapter
+address = 0x50
+capacity = 8192                             # 24C64
+
+[lighting]
+port = "COM4"                               # EDIT, or "tcp://192.168.1.20:2000"
+target = ["CH1 ON 80", "CH2 OFF"]           # EDIT: from the light controller's manual
+flat_field = ["CH1 OFF", "CH2 ON 60"]
+ack = "OK"
+settle_s = 0.05
+
+[reference]                                 # golden module, calibrated beforehand, used for commissioning only
+serial = "REF-0001"
+calibration = "commissioning/REF-0001.calibration.json"

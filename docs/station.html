@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EOL-CAM-01 · station en marche</title>
+<meta name="description" content="Rejeu d'un passage en station : le bras UR5e présente le module à la mire, la station lit chaque image, calibre, juge, puis mesure la rotation caméra-IMU.">
+<meta name="claude:search" content="Interface opérateur sombre d'une station de calibration de modules caméra : film photoréaliste du bras UR5e, flux caméra avec coins détectés, console, jauges, verdict, étape caméra-IMU et lot de 50 modules.">
+<style>
+:root{--k:#0a0a0a;--p:#111;--y:#f4ff52;--t:#e8e8e2;--s:#8b8b84;--l:#262626;--g:#5be38f;--r:#ff5a5a;--o:#ffb340;--mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--k);color:var(--t);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.mono,.bar,.lab,.console,.chip,.gauge b,table{font-family:var(--mono)}
+.y{color:var(--y)}.s{color:var(--s)}.g{color:var(--g)}.r{color:var(--r)}.o{color:var(--o)}
+.bar{display:flex;align-items:center;gap:20px;height:46px;padding:0 16px;border-bottom:1px solid var(--l);font-size:12px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.bar .dot{width:10px;height:10px;background:var(--y);display:inline-block;margin-right:8px}
+.bar .state{color:var(--k);background:var(--y);padding:4px 9px;font-weight:700}
+.bar .state.pass{background:var(--g)}.bar .state.fail{background:var(--r)}
+.bar .rej{margin-left:auto;color:var(--s);text-transform:none;letter-spacing:0}
+.bar a{color:var(--s);text-decoration:none}.bar a:hover{color:var(--y)}
+.main{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:1px;background:var(--l);border-bottom:1px solid var(--l)}
+.main>div{background:var(--k);min-width:0}
+.lab{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--s);display:flex;justify-content:space-between;gap:10px;padding:10px 14px 8px}
+.lab b{color:var(--y);font-weight:400}
+.vid{position:relative;background:#000;aspect-ratio:16/9}
+.vid video,.vid img{width:100%;height:100%;object-fit:cover;display:block}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;padding:4px 8px;background:#0a0a0acc;border:1px solid var(--l)}
+.chip.y{border-color:var(--y)}.chip.g{border-color:var(--g)}.chip.r{border-color:var(--r)}
+.bigplay{position:absolute;inset:0;margin:auto;width:96px;height:96px;border:0;background:var(--y);color:var(--k);font:700 34px var(--mono);cursor:pointer}
+.ctl{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--l)}
+.ctl button{background:none;border:1px solid var(--l);color:var(--t);font:12px var(--mono);padding:6px 10px;cursor:pointer}
+.ctl button.on,.ctl button:hover{border-color:var(--y);color:var(--y)}
+.tl{position:relative;flex:1;height:26px;cursor:pointer;background:#141414}
+.tl i{position:absolute;top:5px;height:16px}
+.tl i.c{background:#2f6f47}.tl i.c.h{background:#2b5f8a}.tl i.c.x{background:#8a2f2f}.tl i.m{background:#1d1d1d}.tl i.u{background:#6d7420}.tl i.f{background:#555}
+.tl .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--y)}
+.time{font:12px var(--mono);color:var(--s);min-width:96px;text-align:right}
+.feed{position:relative;background:#000;aspect-ratio:16/10}
+.feed canvas{width:100%;height:100%;display:block}
+.feed .st{position:absolute;right:10px;top:10px}
+.feed .cap{position:absolute;left:10px;bottom:10px;font:12px var(--mono);background:#0a0a0acc;padding:4px 8px}
+.gauges{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:1px;background:var(--l);border-top:1px solid var(--l);border-bottom:1px solid var(--l)}
+.gauge{background:var(--k);padding:10px 14px}
+.gauge .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--s)}
+.gauge b{display:block;font-size:26px;color:var(--y);font-weight:700;margin-top:2px}
+.gauge .bar2{height:6px;background:#222;margin-top:6px}.gauge .bar2 i{display:block;height:100%;background:var(--y);width:0;transition:width .3s}
+.cov{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:6px}.cov i{height:9px;background:#222;transition:background .3s}.cov i.on{background:var(--y)}
+.console{height:236px;overflow:auto;padding:8px 14px;font-size:12px;line-height:1.6}
+.console div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.console .t{color:#555;margin-right:8px}
+.console .warn{color:var(--o)}.console .ok{color:var(--g)}.console .bad{color:var(--r)}.console .hi{color:var(--y)}
+.res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--l)}
+.res>div{background:var(--k);padding:16px 18px;min-width:0}
+.res h3{margin:0 0 10px;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--y)}
+.verdict{font:700 40px var(--mono);letter-spacing:.02em}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td,th{padding:4px 5px;border-bottom:1px solid #1c1c1c;text-align:right;white-space:nowrap}
+th{color:var(--s);font-weight:400}td:first-child,th:first-child{text-align:left}
+.dim{opacity:.35}
+.reveal{background:none;border:1px solid var(--y);color:var(--y);font:12px var(--mono);padding:6px 10px;cursor:pointer;margin-top:10px}
+.hash{font:11px var(--mono);color:var(--s);word-break:break-all;margin-top:8px}
+.joints{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--l);border-bottom:1px solid var(--l)}
+.joints div{background:var(--k);padding:8px 12px 12px;font:12px var(--mono)}
+.joints span{color:var(--s);font-size:11px;letter-spacing:.05em}
+.joints b{display:block;font-size:20px;color:var(--t);margin:2px 0 6px}
+.joints .dial{height:4px;background:#222;position:relative}.joints .dial i{position:absolute;top:-3px;width:3px;height:10px;background:var(--y)}
+.lot{padding:12px 16px 18px;border-top:1px solid var(--l)}
+.cells{display:grid;grid-template-columns:repeat(51,1fr);gap:3px;margin-top:8px}
+.cells a{height:22px;background:#2f6f47;display:block;position:relative}
+.cells a.f{background:#c23b3b}.cells a.me{background:var(--y)}
+.cells a:hover{outline:2px solid var(--t)}
+.tip{font:12px var(--mono);color:var(--s);margin-top:8px;min-height:18px}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:22px 16px 36px;color:#bdbdb6;font-size:13px;border-top:1px solid var(--l)}
+.notes b{color:var(--t)}
+svg text{font-family:var(--mono)}
+@media(max-width:1000px){.main,.res,.notes{grid-template-columns:1fr}.bar .rej,.bar .hide{display:none}.cells{grid-template-columns:repeat(17,1fr)}.joints{grid-template-columns:repeat(3,1fr)}.gauges{grid-template-columns:1fr 1fr}.gauges .gauge:last-child{grid-column:span 2}.ctl{flex-wrap:wrap}.tl{flex-basis:100%;order:5}}
+</style>
+</head>
+<body>
+<div class="bar"><span><span class="dot"></span><b class="y">EOL-CAM-01</b></span><span class="hide">produit CAM-NAV-A</span><span>module <b class="y" id="serial">PR-0001</b></span><span class="state" id="state">PRÊT</span><span class="hide" id="clock">00:00.0</span>
+<span class="rej">rejoué : film et images rendus d'avance · décisions du vrai logiciel, enregistrées au passage · <a href="index.html">← le récit</a> · <a href="cellule.html">sur la vraie ligne →</a> · <a href="vitrine/index.html">tableau ingénieur →</a></span></div>
+
+<div class="main">
+ <div>
+  <div class="lab"><span>Cellule · bras UR5e · rendu photoréaliste</span><b id="seglab">—</b></div>
+  <div class="vid"><video id="v" playsinline muted preload="auto"></video>
+   <div class="hud"><span class="chip y" id="hud1">PRÊT</span><span class="chip" id="hud2">21 poses prévues</span></div>
+   <button class="bigplay" id="bp" title="Lancer">▶</button></div>
+  <div class="ctl"><button id="pp">▶ lecture</button><button data-r="1" class="on">1×</button><button data-r="2">2×</button><button data-r="4">4×</button>
+   <div class="tl" id="tl"><span class="ph" id="ph"></span></div><span class="time" id="tm">0,0 / 0,0 s</span></div>
+  <div class="lab" style="border-top:1px solid var(--l)"><span>UR5e · articulations (cinématique réelle du modèle Menagerie)</span><b id="jspeed">—</b></div>
+  <div class="joints" id="joints"></div>
+ </div>
+ <div>
+  <div class="lab"><span>Ce que voit le module · 1280×800 mono</span><b id="feedlab">—</b></div>
+  <div class="feed"><canvas id="cv" width="1280" height="800"></canvas><span class="chip st" id="fst">—</span><span class="cap" id="fcap">en attente</span></div>
+  <div class="gauges">
+   <div class="gauge"><span class="k">Vues retenues</span><b id="gv">0 / 21</b><div class="bar2"><i id="gvb"></i></div></div>
+   <div class="gauge"><span class="k">Coins lus</span><b id="gc">0</b><div class="bar2"><i id="gcb"></i></div></div>
+   <div class="gauge"><span class="k">Couverture de l'image <span id="gcovp">0 %</span></span><div class="cov" id="cov"></div></div>
+  </div>
+  <div class="console" id="con"></div>
+ </div>
+</div>
+
+<div class="res" id="res">
+ <div><h3>Verdict</h3><div class="verdict dim" id="vd">—</div><div class="s" id="vdsub">en attente du jugement</div>
+  <table id="tint" style="margin-top:12px"></table>
+  <button class="reveal" id="rv">Révéler la vérité cachée</button><div class="hash" id="hash"></div></div>
+ <div><h3>Critères</h3><table id="tchk"><tr><td class="s">en attente</td></tr></table></div>
+ <div><h3>Caméra-IMU · navigation sans GPS</h3><svg id="imu" viewBox="0 0 420 170" width="100%"></svg><table id="timu"></table></div>
+</div>
+
+<div class="lot"><div class="lab" style="padding:0"><span>Lot de démonstration · 50 modules passés à l'aveugle + PR-0001 (photoréaliste, jaune)</span><b id="lotsum">—</b></div>
+ <div class="cells" id="cells"></div><div class="tip" id="tip">survoler un module ; cliquer ouvre le tableau ingénieur</div></div>
+
+<div class="notes">
+ <div><b>Ce qui est réel.</b> Le logiciel de station (détection de la mire, contrôle de chaque image, calibration, critères, écriture et relecture, certificat), sans une ligne modifiée pour ce rendu. La cinématique du UR5e (modèle officiel), les 21 poses calculées par la station.</div>
+ <div><b>Ce qui est simulé.</b> Le module (objectif, capteur, bruit), tiré au hasard puis caché au logiciel. La cellule, rendue dans Blender. Le gyroscope. Le champ plat, qui reste analytique.</div>
+ <div><b>Pourquoi le film dure plus que 39 s.</b> Les mouvements sont filmés lents (vitesse articulaire max <span id="vmax">—</span> rad/s) et l'étape caméra-IMU ajoute 10 s d'excitation. Le cycle de 39 s est celui du lot, sur horloge simulée, sans cette étape.</div>
+</div>
+
+<script src="media/station.js"></script>
+<script>
+(function(){
+const S = window.STATION;
+const $ = id => document.getElementById(id);
+if(!S){document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px">Données manquantes (media/station.js).</p>');return;}
+const U = S.unit, SEG = S.segments, DUR = S.film.seconds;
+const fr = (x,n=1) => (+x).toFixed(n).replace('.',',');
+const CODES = {SHARPNESS:'netteté',FOCAL:'focale',PP_OFFSET:'centre optique',K1:'distorsion k1',K2:'distorsion k2',TANGENTIAL:'décentrement',BLEMISH:'tache capteur',HOT_PIXELS:'pixels chauds',SHADING:'vignetage',TOO_FEW_CORNERS:'trop peu de coins lus',BLUR_OUTLIER:'plus floue que les autres',MOTION_BLUR:'flou de bougé',SATURATED:'saturée'};
+const views = {}; U.views.forEach(v => views[v.index] = v);
+$('vmax').textContent = fr(S.film.joint_speed_max_rad_s, 2);
+
+/* ---------- images ---------- */
+const imgs = {};
+function img(src){ if(!src) return null; if(!imgs[src]){ const i = new Image(); i.src = src; imgs[src] = i; } return imgs[src]; }
+U.views.forEach(v => v.attempts.forEach(a => img(a.frame))); img(U.flat);
+
+/* ---------- timeline ---------- */
+const tl = $('tl');
+SEG.forEach(s => { const i = document.createElement('i');
+  let c = s.type==='capture' ? 'c' : s.type==='imu' ? 'u' : 'm';
+  if(s.type==='capture' && s.pose==null) c = 'f';
+  if(s.type==='capture' && s.pose!=null){ const v = views[s.pose]; if(v && !v.accepted) c += ' x'; else if(s.holdout) c += ' h'; }
+  i.className = c; i.style.left = (s.t0/DUR*100)+'%'; i.style.width = Math.max(0.15,(s.t1-s.t0)/DUR*100)+'%';
+  i.title = s.label; tl.appendChild(i); });
+
+/* ---------- clock: the film if it loads, otherwise an internal clock ---------- */
+const v = $('v'); let useVideo = false, playing = false, rate = 1, tInt = 0, last = performance.now();
+v.src = S.film.src; v.poster = S.film.poster;
+v.addEventListener('loadedmetadata', () => { useVideo = true; });
+v.addEventListener('error', () => { useVideo = false; const p = document.createElement('img'); p.src = 'media/cell-wide-960.jpg'; v.replaceWith(p); });
+function now(){ return useVideo ? v.currentTime : tInt; }
+function seek(t){ t = Math.max(0, Math.min(DUR-0.01, t)); if(useVideo) v.currentTime = t; tInt = t; rebuild(t); }
+function play(){ playing = true; $('bp').style.display='none'; $('pp').textContent='❚❚ pause'; if(useVideo){ v.playbackRate = rate; v.play().catch(()=>{}); } }
+function pause(){ playing = false; $('pp').textContent='▶ lecture'; if(useVideo) v.pause(); }
+$('bp').onclick = () => { if(now() >= DUR-0.1) seek(0); play(); };
+$('pp').onclick = () => playing ? pause() : (now() >= DUR-0.1 && seek(0), play());
+document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rate = +b.dataset.r; v.playbackRate = rate;
+  document.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x===b)); });
+tl.onclick = e => { const r = tl.getBoundingClientRect(); seek((e.clientX - r.left)/r.width*DUR); };
+v.addEventListener('ended', () => pause());
+
+/* ---------- state derived from time ---------- */
+const caps = SEG.filter(s => s.type==='capture' && s.pose!=null);
+const lastCap = caps[caps.length-1];
+const imuSeg = SEG.find(s => s.type==='imu');
+const ev = U.events;
+const evAt = step => ev.filter(e => e.step===step);
+function attemptAt(seg, t){ const vv = views[seg.pose]; const n = vv.attempts.length; const k = Math.min(n-1, Math.floor((t-seg.t0)/(seg.t1-seg.t0)*n)); return [vv, k]; }
+
+const con = $('con'); let lines = [];
+function log(t, msg, cls=''){ lines.push([t,msg,cls]); }
+function buildLog(t){
+  lines = [];
+  log(0, ev[0] ? ev[0].msg : 'module identifié', 'hi');
+  const flat = evAt('flat')[0]; if(flat) log(0.4, 'champ plat : '+flat.msg);
+  for(const s of caps){ if(s.t0 > t) break; const vv = views[s.pose]; const n = vv.attempts.length;
+    vv.attempts.forEach((a,k) => { const ta = s.t0 + (s.t1-s.t0)*(k+0.9)/n; if(ta > t) return;
+      const tag = (s.holdout?'validation ':'prise ')+String(s.pose+1).padStart(2,'0')+' '+s.label;
+      if(a.ok) log(ta, `${tag} · ${a.corners} coins · acceptée`+(s.holdout?' · gardée hors du solveur':''), 'ok');
+      else log(ta, `${tag} · refusée : ${a.reasons.map(r=>CODES[r]||r).join(', ')} (${a.corners} coins)`+(k<n-1?' · nouvelle prise':' · abandonnée'), 'warn'); }); }
+  if(t > lastCap.t1){
+    const tt = lastCap.t1;
+    evAt('capture').filter(e => e.level!=='warn').forEach(e => log(tt+0.1, e.msg));
+    evAt('calibrate').forEach(e => log(tt+0.3, 'calibration : '+e.msg, 'hi'));
+    evAt('judge').forEach(e => log(tt+0.5, 'verdict : '+(e.msg==='PASS'?'CONFORME':e.msg), e.msg==='PASS'?'ok':'bad'));
+    evAt('write').forEach(e => log(tt+0.7, e.msg, 'ok'));
+  }
+  const C = S.camimu;
+  if(imuSeg && t > imuSeg.t0) log(imuSeg.t0, 'caméra-IMU : excitation 3 axes, 10 s, gyroscope à 400 Hz', 'hi');
+  if(C && imuSeg && t > imuSeg.t1){
+    log(imuSeg.t1, `caméra-IMU : ${C.frames_used} images exploitées, ${C.estimate.pairs} paires`);
+    log(imuSeg.t1+0.1, `décalage d'horloge ${fr(C.estimate.td_ms,2)} ms ± ${fr(C.estimate.sigma_td_ms,2)} · rotation ± ${fr(C.estimate.sigma_rot_deg,3)}°`, 'hi');
+    log(imuSeg.t1+0.2, 'caméra-IMU : '+(C.verdict==='PASS'?'CONFORME':'REJETÉ'), C.verdict==='PASS'?'ok':'bad');
+  }
+  lines.sort((a,b)=>a[0]-b[0]);
+  con.innerHTML = lines.map(([tt,m,c]) => `<div class="${c}"><span class="t">${fr(tt,1).padStart(5,' ')} s</span>${m}</div>`).join('');
+  con.scrollTop = con.scrollHeight;
+}
+
+/* ---------- feed ---------- */
+const cv = $('cv'), cx = cv.getContext('2d');
+function drawFrame(src, alpha=1){ const i = img(src); cx.fillStyle='#000'; cx.fillRect(0,0,1280,800);
+  if(i && i.complete && i.naturalWidth){ cx.globalAlpha = alpha; cx.drawImage(i,0,0,1280,800); cx.globalAlpha = 1; } }
+function drawCorners(pose, frac){ const pts = S.corners[pose] || []; const n = Math.floor(pts.length*Math.min(1,frac));
+  cx.strokeStyle = '#f4ff52'; cx.lineWidth = 2.5;
+  for(let k=0;k<n;k++){ const [x,y] = pts[k]; cx.beginPath(); cx.arc(x,y,7,0,6.283); cx.stroke(); }
+  if(n===pts.length && pts.length){ cx.fillStyle='#f4ff52'; cx.font='bold 26px Consolas,monospace'; cx.fillText(pts.length+' coins', 22, 46); } }
+function drawImu(t){
+  const C = S.camimu; cx.fillStyle = '#0a0a0a'; cx.fillRect(0,0,1280,800);
+  if(!C){ cx.fillStyle='#8b8b84'; cx.font='22px Consolas,monospace'; cx.fillText('données caméra-IMU absentes', 30, 400); return; }
+  const T = C.curves.t, k = (t - imuSeg.t0) / (imuSeg.t1 - imuSeg.t0) * 10, done = t >= imuSeg.t1 - 0.05;
+  const X = tt => 60 + tt/10*1180;
+  function plot(arr, Y, col, w){ cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); let st=false;
+    for(let i=0;i<T.length;i++){ if(T[i] > k) break; const p = [X(T[i]), Y(arr[i])]; st ? cx.lineTo(...p) : cx.moveTo(...p); st = true; } cx.stroke(); }
+  // top: what both sensors see
+  const Y1 = w => 330 - w/1.6*250;
+  cx.font='21px Consolas,monospace'; cx.fillStyle='#8b8b84'; cx.fillText('|ω| vitesse angulaire, rad/s', 60, 52);
+  cx.fillStyle='#f4ff52'; cx.fillText('— caméra (pose PnP sur la mire)', 60, 80); cx.fillStyle='#8b8b84'; cx.fillText('— gyroscope', 470, 80);
+  cx.strokeStyle='#1d1d1d'; cx.lineWidth=1; [0,0.8,1.6].forEach(g => { cx.beginPath(); cx.moveTo(60,Y1(g)); cx.lineTo(1240,Y1(g)); cx.stroke(); });
+  plot(C.curves.imu_raw, Y1, '#8b8b84', 2); plot(C.curves.cam, Y1, '#f4ff52', 2);
+  // bottom: their disagreement, magnified
+  const Y2 = w => 720 - Math.min(w,0.2)/0.2*300;
+  cx.fillStyle='#8b8b84'; cx.fillText('écart gyroscope − caméra, rad/s (échelle agrandie)', 60, 398);
+  cx.strokeStyle='#1d1d1d'; [0,0.1,0.2].forEach(g => { cx.beginPath(); cx.moveTo(60,Y2(g)); cx.lineTo(1240,Y2(g)); cx.stroke(); cx.fillText(fr(g,1), 8, Y2(g)+7); });
+  plot(C.curves.res_raw || [], Y2, '#ff5a5a', 2);
+  const rms = a => Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);
+  cx.fillStyle='#ff5a5a'; cx.fillText(`avant : rotation, horloge et biais inconnus` + (C.curves.res_raw ? ` · ${fr(rms(C.curves.res_raw),3)} rms` : ''), 60, 426);
+  if(done && C.curves.res_aligned){ plot(C.curves.res_aligned, Y2, '#5be38f', 2.5);
+    cx.fillStyle='#5be38f'; cx.fillText(`après calibration : ${fr(rms(C.curves.res_aligned),3)} rms (bruit du capteur)`, 60, 454);
+    cx.fillStyle='#f4ff52'; cx.font='bold 28px Consolas,monospace';
+    cx.fillText(`td ${fr(C.estimate.td_ms,2)} ms · rotation à ${fr(C.error.rotation_deg,3)}° de la vérité`, 60, 372); }
+}
+
+/* ---------- gauges ---------- */
+const cov = $('cov'); for(let i=0;i<40;i++) cov.appendChild(document.createElement('i'));
+function gauges(t){
+  let nv = 0, nc = 0; const g = new Array(40).fill(0);
+  for(const s of caps){ if(s.t1 > t) break; const vv = views[s.pose]; if(!vv.accepted) continue; nv++;
+    const pts = S.corners[s.pose] || []; nc += pts.length;
+    if(!s.holdout) pts.forEach(([x,y]) => { g[Math.min(4,Math.floor(y/160))*8 + Math.min(7,Math.floor(x/160))] = 1; }); }
+  $('gv').textContent = nv+' / 21'; $('gvb').style.width = (nv/21*100)+'%';
+  $('gc').textContent = nc.toLocaleString('fr-FR'); $('gcb').style.width = Math.min(100, nc/U.calibration.n_corners/1.3*100)+'%';
+  [...cov.children].forEach((c,i) => c.classList.toggle('on', !!g[i]));
+  $('gcovp').textContent = Math.round(g.reduce((a,b)=>a+b,0)/40*100)+' %';
+}
+
+/* ---------- result panels ---------- */
+let shown = null;
+function results(t){
+  const judged = t > lastCap.t1 + 0.5, imuDone = imuSeg && t > imuSeg.t1;
+  const key = judged+'|'+imuDone; if(key === shown) return; shown = key;
+  const vd = $('vd');
+  if(!judged){ vd.textContent='—'; vd.className='verdict dim'; $('vdsub').textContent='en attente du jugement'; $('tint').innerHTML=''; $('tchk').innerHTML='<tr><td class="s">en attente</td></tr>'; $('hash').textContent=''; }
+  else {
+    const ok = U.verdict==='PASS'; vd.textContent = ok ? 'CONFORME' : 'REJETÉ'; vd.className = 'verdict '+(ok?'g':'r');
+    const c = U.calibration; $('vdsub').innerHTML = `${c.n_views} vues au solveur · ${c.n_corners} coins · reprojection ${fr(c.rms_px,3)} px · validation ${fr(c.holdout_rms_px,3)} px`;
+    const I = c.intrinsics, sg = c.sigma;
+    $('tint').innerHTML = '<tr><th></th><th>mesuré</th><th>± 1σ</th></tr>' + ['fx','fy','cx','cy','k1','k2'].map(k =>
+      `<tr><td>${k}</td><td class="y">${(+I[k]).toFixed(k[0]==='k'?4:2)}</td><td class="s">${sg[k]!=null?(+sg[k]).toFixed(k[0]==='k'?4:2):''}</td></tr>`).join('');
+    $('tchk').innerHTML = '<tr><th>critère</th><th>valeur</th><th>limite</th><th></th></tr>' + U.checks.map(ch =>
+      `<tr><td title="${ch.label}">${ch.code}</td><td>${typeof ch.value==='number'?(Math.abs(ch.value)>=100?ch.value.toFixed(1):ch.value.toFixed(3)):ch.value} ${ch.unit||''}</td><td class="s">${ch.limit}</td><td class="${ch.ok?'g':'r'}">${ch.ok?'✓':'✗'}${ch.marginal?' <span class=o>limite</span>':''}</td></tr>`).join('');
+    $('hash').textContent = 'certificat sha256 '+U.certificate_sha256+' · limites '+U.limits_sha256.slice(0,16)+'…';
+  }
+  const C = S.camimu, svg = $('imu');
+  if(!C){ svg.innerHTML = '<text x="10" y="30" fill="#8b8b84" font-size="12">étape caméra-IMU non calculée</text>'; return; }
+  const xs = C.xcorr.td_ms, sc = C.xcorr.score, mn = Math.min(...sc), mx = Math.max(...sc);
+  const px = i => 20 + (xs[i]-xs[0])/(xs[xs.length-1]-xs[0])*380, py = s => 140 - (s-mn)/(mx-mn+1e-9)*110;
+  const path = xs.map((_,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(sc[i]).toFixed(1)).join(' ');
+  const ib = sc.indexOf(mx);
+  svg.innerHTML = `<text x="20" y="14" fill="#8b8b84" font-size="11">corrélation de |ω| selon le décalage d'horloge essayé (ms)</text>
+   <line x1="20" y1="140" x2="400" y2="140" stroke="#262626"/>
+   <path d="${path}" fill="none" stroke="${imuDone?'#f4ff52':'#333'}" stroke-width="2"/>
+   ${imuDone?`<line x1="${px(ib)}" y1="24" x2="${px(ib)}" y2="140" stroke="#5be38f" stroke-dasharray="4 3"/><text x="${px(ib)+6}" y="36" fill="#5be38f" font-size="12">pic ${fr(C.estimate.td_ms,2)} ms</text>`:''}
+   <text x="20" y="158" fill="#8b8b84" font-size="11">${xs[0]}</text><text x="210" y="158" fill="#8b8b84" font-size="11" text-anchor="middle">0</text><text x="400" y="158" fill="#8b8b84" font-size="11" text-anchor="end">+${xs[xs.length-1]}</text>`;
+  $('timu').innerHTML = !imuDone ? '<tr><td class="s">en attente de l\'excitation</td></tr>' :
+   '<tr><th></th><th>mesuré</th><th>± 1σ</th><th>limite</th></tr>' +
+   `<tr><td>rotation caméra→IMU</td><td class="y">${C.estimate.R_ci_euler_deg.map(a=>fr(a,2)).join(' / ')}°</td><td class="s">${fr(C.estimate.sigma_rot_deg,3)}°</td><td class="s">≤ ${fr(C.limits.mount_deviation_max_deg,1)}° du plan</td></tr>` +
+   `<tr><td>décalage d'horloge</td><td class="y">${fr(C.estimate.td_ms,2)} ms</td><td class="s">${fr(C.estimate.sigma_td_ms,2)}</td><td class="s">≤ ${C.limits.time_offset_max_ms} ms</td></tr>` +
+   `<tr><td>biais gyro</td><td class="y">${C.estimate.bias_deg_s.map(a=>fr(a,2)).join(' / ')} °/s</td><td></td><td></td></tr>` +
+   `<tr><td>résidu</td><td class="y">${fr(C.estimate.residual_rms_rad_s,4)} rad/s</td><td></td><td class="s">≤ ${C.limits.residual_rms_max_rad_s}</td></tr>` +
+   `<tr><td>verdict</td><td class="${C.verdict==='PASS'?'g':'r'}">${C.verdict==='PASS'?'CONFORME':'REJETÉ'}</td><td></td><td></td></tr>`;
+}
+$('rv').onclick = () => {
+  const T = S.truth_check; const rows = Object.entries(T).map(([k,x]) => `<tr><td>${k}</td><td>${x.truth.toFixed(k[0]==='k'?4:2)}</td><td class="y">${x.estimate.toFixed(k[0]==='k'?4:2)}</td><td class="o">${x.error>=0?'+':''}${x.error.toFixed(k[0]==='k'?4:2)}</td></tr>`).join('');
+  const C = S.camimu; const imu = C ? `<tr><td>rotation IMU</td><td colspan="2" class="s">${C.truth.R_ci_euler_deg.map(a=>fr(a,2)).join(' / ')}°</td><td class="o">${fr(C.error.rotation_deg,3)}°</td></tr><tr><td>td</td><td colspan="2" class="s">${fr(C.truth.td_ms,2)} ms</td><td class="o">${C.error.td_ms>=0?'+':''}${fr(C.error.td_ms,2)} ms</td></tr>` : '';
+  $('tint').innerHTML = '<tr><th></th><th>vérité</th><th>mesuré</th><th>écart</th></tr>' + rows + imu;
+  $('rv').textContent = 'vérité révélée : le logiciel ne l\'a jamais lue'; $('rv').disabled = true; };
+
+/* ---------- lot ---------- */
+const cells = $('cells'), tip = $('tip');
+const me = document.createElement('a'); me.className='me'; me.href='#'; me.onmouseenter = () => tip.textContent = 'PR-0001 · photoréaliste · '+(U.verdict==='PASS'?'conforme':'rejeté'); cells.appendChild(me);
+S.lot.units.forEach(u => { const a = document.createElement('a'); a.className = u.verdict==='PASS' ? '' : 'f'; a.href = 'vitrine/index.html'; a.target = '_blank';
+  a.onmouseenter = () => tip.textContent = `${u.serial} · ${u.verdict==='PASS'?'conforme':'rejeté : '+u.failures.map(f=>CODES[f]||f).join(', ')} · cycle ${fr(u.cycle_s)} s`; cells.appendChild(a); });
+const L = S.lot.summary; $('lotsum').textContent = `${L.pass} conformes · ${L.fail} rejetés · 13/13 pièges trouvés · cycle moyen ${fr(L.cycle_mean_s)} s`;
+
+/* ---------- joints ---------- */
+const J = S.joints, JN = ['base','épaule','coude','poignet 1','poignet 2','poignet 3'], jd = $('joints'), jv = [];
+JN.forEach(n => { const d = document.createElement('div'); d.innerHTML = `<span>${n}</span><b>0,0°</b><div class="dial"><i></i></div>`; jd.appendChild(d); jv.push(d); });
+function joints(t){ if(!J) return; const f = Math.min(J.q.length-1, Math.max(0, t*J.hz)); const i = Math.floor(f), a = f - i, q0 = J.q[i], q1 = J.q[Math.min(i+1, J.q.length-1)];
+  let sp = 0; q0.forEach((x,k) => { const q = x + (q1[k]-x)*a; const deg = q*180/Math.PI; jv[k].querySelector('b').textContent = fr(deg,1)+'°';
+    jv[k].querySelector('i').style.left = Math.max(0, Math.min(100, (deg+360)/720*100))+'%'; sp = Math.max(sp, Math.abs(q1[k]-x)*J.hz); });
+  $('jspeed').textContent = 'vitesse articulaire max '+fr(sp,2)+' rad/s'; }
+
+/* ---------- frame loop ---------- */
+let lastLog = -1;
+function rebuild(t){ lastLog = -1; shown = null; render(t); }
+function render(t){
+  $('ph').style.left = (t/DUR*100)+'%'; $('tm').textContent = fr(t)+' / '+fr(DUR)+' s'; $('clock').textContent = new Date(t*1000).toISOString().substr(14,7);
+  const seg = SEG.find(s => t >= s.t0 && t < s.t1) || SEG[SEG.length-1];
+  $('seglab').textContent = seg.label.replace('to ','→ ');
+  joints(t);
+  let state = 'PRÊT', st='', hud2 = '';
+  const ncap = caps.filter(s => s.t1 <= t).length;
+  if(seg.type==='capture' && seg.pose==null){ state='CHAMP PLAT'; drawFrame(U.flat); $('fcap').textContent='panneau lumineux uniforme : taches, pixels chauds, vignetage'; $('fst').textContent='MESURE'; $('fst').className='chip st y'; $('feedlab').textContent='champ plat'; }
+  else if(seg.type==='capture'){ const [vv,k] = attemptAt(seg,t); const a = vv.attempts[k]; const frac = (t - seg.t0)/(seg.t1-seg.t0)*vv.attempts.length - k;
+    state = (seg.holdout?'VALIDATION ':'PRISE ')+String(seg.pose+1).padStart(2,'0')+'/21'; drawFrame(a.frame);
+    if(a.ok) drawCorners(seg.pose, frac*1.6);
+    $('fst').textContent = a.ok ? (frac>0.55?'ACCEPTÉE':'LECTURE') : 'REFUSÉE'; $('fst').className = 'chip st '+(a.ok?(frac>0.55?'g':'y'):'r');
+    $('fcap').textContent = a.ok ? `${seg.label} · ${a.corners} coins`+(seg.holdout?' · vue de validation, jamais vue par le solveur':'') : `${seg.label} · ${a.reasons.map(r=>CODES[r]||r).join(', ')} : ${a.corners} coins`+(!vv.accepted?' · cause visible : reflet du panneau LED sur la mire':'');
+    $('feedlab').textContent = 'essai '+(k+1)+'/'+vv.attempts.length; hud2 = 'pose '+seg.label; }
+  else if(seg.type==='imu'){ state='CAMÉRA-IMU'; drawImu(t); $('fst').textContent='EXCITATION'; $('fst').className='chip st y'; $('fcap').textContent='le bras fait tourner le module sur 3 axes ; la caméra suit la mire, le gyroscope mesure'; $('feedlab').textContent='10 s · 30 images/s · gyro 400 Hz'; hud2='excitation 3 axes'; }
+  else { // moving
+    const prev = [...caps].reverse().find(s => s.t1 <= t);
+    if(t > (imuSeg ? imuSeg.t1 : DUR)) { drawImu(imuSeg.t1); state = 'TERMINÉ'; }
+    else if(prev){ const vv = views[prev.pose]; drawFrame(vv.attempts[vv.attempts.length-1].frame, 0.28); state = t > lastCap.t1 ? 'CALCUL · ÉCRITURE' : 'DÉPLACEMENT'; }
+    else { drawFrame(U.flat, 0.28); state='DÉPLACEMENT'; }
+    $('fst').textContent = 'EN MOUVEMENT'; $('fst').className = 'chip st'; $('fcap').textContent = seg.label.replace('to ','vers '); $('feedlab').textContent='—'; hud2 = seg.label.replace('to ','→ '); }
+  if(t > lastCap.t1 && t < (imuSeg?imuSeg.t0:DUR)) { state = U.verdict==='PASS'?'CONFORME':'REJETÉ'; }
+  const se = $('state'); se.textContent = state; se.className = 'state'+(state==='CONFORME'||state==='TERMINÉ'?' pass':state==='REJETÉ'?' fail':'');
+  $('hud1').textContent = state; $('hud2').textContent = hud2 || (ncap+' / 21 prises');
+  const bucket = Math.floor(t*10); if(bucket !== lastLog){ lastLog = bucket; buildLog(t); gauges(t); }
+  results(t);
+}
+function tick(n){ const dt = (n - last)/1000; last = n;
+  if(playing && !useVideo){ tInt += dt*rate; if(tInt >= DUR){ tInt = DUR-0.01; pause(); } }
+  render(now()); requestAnimationFrame(tick); }
+Object.values(imgs).forEach(i => i.onload = () => rebuild(now()));
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

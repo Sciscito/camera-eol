@@ -1,0 +1,88 @@
+# Product definition for the end-of-line camera calibration station.
+# Simulated reference product: 1280 x 800 monochrome global-shutter sensor (OV9281 class, 3 um pixels),
+# ~2.0 mm wide-angle M12 lens, as used for visual-inertial navigation. All values are illustrative.
+
+[product]
+id = "CAM-NAV-A"
+description = "Nav camera module, 1280x800 mono global shutter, ~108 deg HFOV"
+model = "pinhole-radtan"          # OpenCV k1 k2 p1 p2 (k3 fixed at 0) / Kalibr pinhole + radtan
+fix_k3 = true
+
+[nominal]
+width = 1280
+height = 800
+fx = 640.0
+fy = 640.0
+cx = 640.0
+cy = 400.0
+k1 = -0.280
+k2 = 0.070
+p1 = 0.0
+p2 = 0.0
+k3 = 0.0
+
+[target]
+squares_x = 11
+squares_y = 8
+square_m = 0.030
+marker_m = 0.022
+dictionary = "DICT_5X5_100"
+margin_m = 0.015
+target_id = "TGT-A3-001"
+
+[plan]
+kind = "engineered"               # "frontal" reproduces the hand-held mistake
+max_retries_per_pose = 2
+
+[limits]
+# --- frame gates (bench side: a failed frame is re-captured, never counted against the module)
+frame_min_corners = 12
+frame_max_saturated = 0.002       # fraction of saturated pixels inside the target hull
+frame_max_blur_anisotropy = 1.22  # directional smear = motion during exposure
+frame_blur_outlier_ratio = 1.20   # frame much softer than the module's own median = vibration
+
+# --- measurement validity (fail -> RETEST, the measurement cannot be trusted)
+min_views = 14
+coverage_min = 0.70               # fraction of 8x5 image cells reached by corners
+focal_sigma_max_px = 0.6
+principal_point_sigma_max_px = 0.6
+reproj_rms_max_px = 0.20          # calibration views
+holdout_rms_max_px = 0.25         # validation views, never seen by the solver
+
+# --- product acceptance (fail -> FAIL, the module is rejected)
+focal_rel_tol = 0.015             # |f / f_nominal - 1|
+aspect_tol = 0.004                # |fy / fx - 1|
+principal_point_tol_px = 12.0     # radial distance to the nominal principal point
+k1_min = -0.320
+k1_max = -0.240
+k2_min = 0.030
+k2_max = 0.110
+tangential_max = 0.0020           # |p1|, |p2|: lens element decentring / tilt
+edge_width_max_px = 2.80          # median 10-90 % edge width over all accepted views
+relative_illumination_min = 0.42  # corner / centre, flat field
+blemish_max = 0
+blemish_depth = 0.07              # dark region deeper than 7 % of the local level
+blemish_min_area_px = 12
+hot_pixel_dn = 45
+hot_pixels_max = 25
+flat_level_min_dn = 60          # light panel level window: outside it the flat field is not a valid measurement
+flat_level_max_dn = 200
+
+# guard band: a value within this many sigmas of a limit is flagged MARGINAL in the report
+guard_band_sigma = 2.0          # 'marginal' flag only: in tolerance but closer than 2 sigma to a limit
+
+[golden]
+# Reference module kept at the station. Run at the start of every shift: if the bench measures it
+# outside these control limits, the bench (not the product) has drifted and the line stops.
+serial = "GOLDEN-001"
+fx = 641.2
+fy = 641.0
+cx = 637.6
+cy = 402.3
+k1 = -0.2814
+k2 = 0.0712
+p1 = 0.00012
+p2 = -0.00008
+control_fx_px = 1.5
+control_pp_px = 1.5
+control_k1 = 0.004

@@ -1,0 +1,16 @@
+# Tes sabotages : des erreurs que tu crois invisibles pour les tests.
+#   python tools/sabotage.py --patch examples/mes-sabotages.toml
+# Chaque entrée remplace un texte exact (présent une seule fois) dans un fichier de cameraeol/,
+# dans une copie du projet. Un test doit échouer ; sinon le sabotage est signalé comme TROU.
+
+[[sabotage]]
+file = "qc.py"
+old  = "pp = float(np.hypot(dx, dy))"
+new  = "pp = float(np.hypot(dx, 0.0))"
+what = "le décentrage vertical de l'objectif est ignoré"
+
+[[sabotage]]
+file = "calibrate.py"
+old  = "flags |= cv2.CALIB_FIX_K3"
+new  = "flags |= cv2.CALIB_FIX_K3 | cv2.CALIB_FIX_PRINCIPAL_POINT"
+what = "le centre optique n'est plus estimé (reste au nominal)"

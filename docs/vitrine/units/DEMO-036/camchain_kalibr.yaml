@@ -1,0 +1,8 @@
+# DEMO-036
+cam0:
+  camera_model: pinhole
+  intrinsics: [637.375609, 637.384180, 637.674900, 398.888109]
+  distortion_model: radtan
+  distortion_coeffs: [-0.27260701, 0.07869010, -0.00007322, 0.00047673]
+  resolution: [1280, 800]
+  rostopic: /cam0/image_raw

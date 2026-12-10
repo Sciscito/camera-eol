@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banc de fin de ligne · modules caméra de navigation</title>
+<meta name="description" content="Un banc qui calibre et juge chaque module caméra avant qu'il parte sur un drone : intrinsèques, caméra-IMU, verdict, certificat. Démo photoréaliste, logiciel réel.">
+<meta name="claude:search" content="Page récit jaune et noire d'un banc de fin de ligne pour modules caméra de drone : pourquoi la calibration compte sans GPS, cellule robot UR5e photoréaliste, preuves chiffrées et limites.">
+<style>
+:root{--k:#0a0a0a;--y:#f4ff52;--t:#e8e8e2;--s:#8b8b84;--l:#262626;--g:#5be38f;--r:#ff5a5a;--mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--k);color:var(--t);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}img{max-width:100%;display:block}
+.mono{font-family:var(--mono)}.y{color:var(--y)}.s{color:var(--s)}.g{color:var(--g)}.r{color:var(--r)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.bar{position:sticky;top:0;z-index:5;background:#0a0a0aee;backdrop-filter:blur(6px);border-bottom:1px solid var(--l)}
+.bar .wrap{display:flex;align-items:center;gap:22px;height:48px;font:12px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.bar .dot{width:10px;height:10px;background:var(--y);display:inline-block;margin-right:9px;vertical-align:-1px}
+.bar nav{margin-left:auto;display:flex;gap:18px}.bar nav a{text-decoration:none;color:var(--s)}.bar nav a:hover{color:var(--y)}
+.bar nav a.cta{color:var(--k);background:var(--y);padding:6px 10px}
+/* hero */
+.hero{background:var(--y);color:var(--k)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;padding-top:58px;padding-bottom:52px;align-items:center}
+.kick{font:12px var(--mono);letter-spacing:.09em;text-transform:uppercase}
+h1{font:800 clamp(38px,5.2vw,66px)/1.0 var(--sans);letter-spacing:-.025em;margin:18px 0 0}
+.lead{font-size:clamp(17px,1.6vw,20px);margin:22px 0 0;max-width:560px}
+.nums{display:flex;gap:30px;flex-wrap:wrap;margin-top:32px}
+.nums div{font:700 clamp(30px,3.4vw,44px)/1 var(--mono)}.nums small{display:block;font:13px/1.3 var(--sans);margin-top:7px;max-width:150px}
+.foot{font:12px var(--mono);margin-top:16px;opacity:.75}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-block;text-decoration:none;font:700 14px var(--mono);padding:13px 18px;border:2px solid var(--k)}
+.btn.k{background:var(--k);color:var(--y)}.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--k)}
+.hero figure{margin:0;background:var(--k);padding:10px}
+.hero figcaption{font:12px var(--mono);color:var(--y);padding:8px 2px 0}
+/* sections */
+section{padding:84px 0;border-bottom:1px solid var(--l)}
+h2{font:800 clamp(28px,3.4vw,42px)/1.08 var(--sans);letter-spacing:-.02em;margin:10px 0 18px;max-width:900px}
+.lab{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--y)}
+p.big{font-size:19px;max-width:820px;color:#cfcfc8}
+.chain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.chain>div{border:1px solid var(--l);padding:22px;position:relative;background:#101010}
+.chain b{display:block;font:700 13px var(--mono);color:var(--y);margin-bottom:8px}
+.chain>div:not(:last-child):after{content:"→";position:absolute;right:-14px;top:40%;font:700 20px var(--mono);color:var(--y)}
+blockquote{margin:26px 0 0;border-left:4px solid var(--y);padding:4px 0 4px 16px;font:15px var(--mono);color:#cfcfc8}
+.play{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:38px}
+.card{border:1px solid var(--l);background:#101010;padding:24px}
+.card h3{margin:0 0 4px;font:700 18px var(--sans)}
+.card .note{font-size:13px;color:var(--s);margin-top:12px}
+input[type=range]{width:100%;accent-color:#f4ff52;margin:16px 0 6px}
+.out{font:700 34px var(--mono);color:var(--y)}.out small{font:14px var(--sans);color:var(--t)}
+svg text{font-family:var(--mono)}
+/* gallery */
+.gal{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:auto auto;gap:14px;margin-top:34px}
+.gal figure{margin:0;position:relative;background:#111}
+.gal figure:first-child{grid-row:span 2}
+.gal img{width:100%;height:100%;object-fit:cover}
+.gal figcaption{position:absolute;left:0;bottom:0;background:#0a0a0add;font:12px var(--mono);padding:6px 10px;color:var(--y)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.steps div{border-top:3px solid var(--y);padding:14px 2px 4px}
+.steps b{font:700 14px var(--mono);color:var(--y)}.steps p{margin:6px 0 0;font-size:14.5px;color:#cfcfc8}
+.seen{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;margin-top:40px;align-items:center}
+/* proof */
+.proof{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+table{border-collapse:collapse;width:100%;font:13.5px var(--mono)}
+td,th{padding:6px 6px;border-bottom:1px solid var(--l);text-align:right}th{color:var(--s);font-weight:400}
+td:first-child,th:first-child{text-align:left}
+.verdict{display:inline-block;font:700 13px var(--mono);padding:3px 8px;background:var(--g);color:#052}
+.limits{columns:2;column-gap:40px;margin-top:26px}
+.limits li{break-inside:avoid;margin:0 0 12px;color:#cfcfc8}
+.limits b{color:var(--t)}
+.end{background:var(--y);color:var(--k)}
+.end .wrap{padding-top:64px;padding-bottom:64px;display:flex;gap:30px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.end h2{margin:0;max-width:640px}
+footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
+@media(max-width:900px){.hero .wrap,.play,.seen,.proof,.gal{grid-template-columns:1fr}.chain,.steps{grid-template-columns:1fr}.chain>div:after{display:none}.gal figure:first-child{grid-row:auto}.limits{columns:1}.bar nav a:not(.cta){display:none}.bar .wrap>span.s{display:none}.nums{gap:16px;flex-wrap:nowrap}.nums div{font-size:26px}.nums small{font-size:12px}.wrap{padding:0 18px}section{padding:58px 0}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><span><span class="dot"></span><b class="y">CAMERA-EOL</b></span><span class="s">banc de fin de ligne · modules caméra de navigation</span>
+<nav><a href="#pourquoi">Pourquoi</a><a href="#station">La station</a><a href="#preuves">Preuves</a><a href="#limites">Limites</a><a href="cellule.html">Sur la vraie ligne</a><a class="cta" href="station.html">▶ Station en marche</a></nav></div></div>
+
+<header class="hero"><div class="wrap">
+ <div>
+  <div class="kick">Modules caméra · navigation sans GPS · fin de ligne</div>
+  <h1>Une caméra mal calibrée fait viser le drone à côté.</h1>
+  <p class="lead">Quand le GPS est brouillé, le drone se repère avec sa caméra et sa centrale inertielle. Les deux ne valent que ce que vaut leur calibration. Ce banc la mesure sur chaque module, la juge, l'écrit dans le module et le trace dans un certificat, avec son empreinte sha256.</p>
+  <div class="nums">
+   <div>13/13<small>défauts cachés à l'aveugle, tous rejetés</small></div>
+   <div>0<small>bon module rejeté sur 37</small></div>
+   <div>39&nbsp;s<small>de cycle moyen par module</small></div>
+  </div>
+  <div class="foot">Lot de démonstration de 50 modules simulés · vérité scellée (sha256) avant le premier verdict</div>
+  <div class="btns"><a class="btn k" href="station.html">▶ Voir la station tourner</a><a class="btn" href="cellule.html">Sur la vraie ligne</a><a class="btn" href="vitrine/index.html">Tableau de bord ingénieur</a></div>
+ </div>
+ <figure><img src="media/cell-wide-960.jpg" srcset="media/cell-wide-960.jpg 960w, media/cell-wide.jpg 1920w" sizes="(max-width:900px) 100vw, 600px" alt="Cellule de calibration : bras UR5e portant un module caméra devant une mire ChArUco, grillage de protection, plateau de modules en attente">
+ <figcaption>Rendu photoréaliste (Blender, Cycles) · bras UR5e, modèle officiel · mire ChArUco 11×8</figcaption></figure>
+</div></header>
+
+<section id="pourquoi"><div class="wrap">
+ <div class="lab">01 · Pourquoi ça compte sans GPS</div>
+ <h2>Sans satellites, la position vient de ce que voit la caméra et de ce que sent l'IMU.</h2>
+ <div class="chain">
+  <div><b>1 · Brouillage</b>Le GNSS est brouillé ou leurré. Le drone ne peut plus croire sa position satellite.</div>
+  <div><b>2 · Odométrie visuelle-inertielle</b>La caméra suit des points du décor, le gyroscope et l'accéléromètre mesurent le mouvement du corps. Un filtre fusionne les deux.</div>
+  <div><b>3 · Ce qui décide de la dérive</b>Comment la lentille déforme l'image (intrinsèques), et comment la caméra est tournée et synchronisée par rapport à l'IMU (extrinsèques, décalage d'horloge).</div>
+ </div>
+ <blockquote>« navigation resilient to GNSS degradation, jamming and spoofing »<br><span class="s">— offre Navigation Engineer, Harmattan AI</span></blockquote>
+ <div class="play">
+  <div class="card">
+   <h3>Une focale fausse</h3><div class="s">erreur sur la focale mesurée du module</div>
+   <input id="fe" type="range" min="0" max="2" step="0.05" value="1">
+   <div class="out"><span id="feo">49</span> cm <small>de décalage d'un point vu au bord de l'image, à <b>100 m</b></small></div>
+   <svg viewBox="0 0 520 120" width="100%" aria-hidden="true"><line x1="20" y1="100" x2="500" y2="100" stroke="#262626"/><circle cx="30" cy="100" r="6" fill="#f4ff52"/><line id="fl1" x1="30" y1="100" x2="500" y2="30" stroke="#5be38f" stroke-width="2"/><line id="fl2" x1="30" y1="100" x2="500" y2="30" stroke="#ff5a5a" stroke-width="2" stroke-dasharray="6 5"/><text x="36" y="118" fill="#8b8b84" font-size="11">module</text><text x="400" y="20" fill="#8b8b84" font-size="11">bord du champ, 54°</text></svg>
+   <div class="note">Champ horizontal de 108° (produit CAM-NAV-A). Erreur d'angle × distance, géométrie seule.</div>
+  </div>
+  <div class="card">
+   <h3>Une rotation caméra-IMU non mesurée</h3><div class="s">écart entre le montage réel et le plan</div>
+   <input id="re" type="range" min="0" max="2" step="0.05" value="1">
+   <div class="out"><span id="reo">17</span> m <small>d'écart latéral après <b>1 km</b>, sans correction</small></div>
+   <svg viewBox="0 0 520 120" width="100%" aria-hidden="true"><line x1="20" y1="60" x2="500" y2="60" stroke="#5be38f" stroke-width="2"/><line id="rl" x1="20" y1="60" x2="500" y2="90" stroke="#ff5a5a" stroke-width="2" stroke-dasharray="6 5"/><text x="24" y="50" fill="#8b8b84" font-size="11">départ</text><text x="440" y="50" fill="#5be38f" font-size="11">trajet réel</text><text id="rt" x="420" y="112" fill="#ff5a5a" font-size="11">trajet estimé</text></svg>
+   <div class="note">Ordre de grandeur : distance × sin(erreur). Un filtre VIO corrige en partie en vol ; un module bien mesuré part de la bonne valeur.</div>
+  </div>
+ </div>
+</div></section>
+
+<section id="station"><div class="wrap">
+ <div class="lab">02 · La station</div>
+ <h2>Un bras UR5e présente chaque module à une mire. Le logiciel mesure, juge, écrit.</h2>
+ <p class="big">La cellule est rendue en photoréaliste dans Blender, à partir du modèle officiel du UR5e (MuJoCo Menagerie). Chaque mouvement vient de la cinématique réelle du bras, calculée pour les 21 poses que la station demande. Les images que le module « voit » sont rendues depuis sa position exacte, puis passent par son objectif et son capteur, et sont lues par le vrai logiciel de la station.</p>
+ <div class="gal">
+  <figure><img loading="lazy" src="media/cell-wide-960.jpg" srcset="media/cell-wide-960.jpg 960w, media/cell-wide.jpg 1920w" sizes="(max-width:900px) 100vw, 800px" alt="Vue d'ensemble de la cellule"><figcaption>La cellule · bras, mire, plateau du lot</figcaption></figure>
+  <figure><img loading="lazy" src="media/module-960.jpg" alt="Module caméra dans son nid imprimé, sur la bride du bras"><figcaption>Le module dans son nid imprimé, sur la bride</figcaption></figure>
+  <figure><img loading="lazy" src="media/tray-960.jpg" alt="Plateau antistatique de modules caméra en attente"><figcaption>Le lot en attente</figcaption></figure>
+ </div>
+ <div class="steps">
+  <div><b>1 · Identifier</b><p>Numéro de série, résolution, produit. Les limites viennent d'un fichier dont l'empreinte va dans le certificat.</p></div>
+  <div><b>2 · Champ plat</b><p>Panneau lumineux uniforme : taches sur le capteur, pixels chauds, chute de lumière dans les coins.</p></div>
+  <div><b>3 · 21 prises</b><p>Toutes les zones de l'image, à deux distances, mire inclinée. Chaque image passe un contrôle (coins lus, saturation, flou). 4 vues sont mises de côté pour valider.</p></div>
+  <div><b>4 · Calibration</b><p>Focale, centre optique, distorsion, avec leurs incertitudes. Méthode de Zhang affinée par moindres carrés.</p></div>
+  <div><b>5 · Caméra-IMU</b><p>Le bras fait tourner le module sur ses trois axes. On en tire la rotation caméra-IMU, le décalage d'horloge et le biais du gyroscope.</p></div>
+  <div><b>6 · Juger et écrire</b><p>Conforme, rejeté ou à reprendre. Calibration écrite dans le module puis relue. Fichiers OpenCV et Kalibr, certificat.</p></div>
+ </div>
+ <div class="seen">
+  <figure style="margin:0"><img loading="lazy" src="media/module-view.jpg" alt="Image vue par le module : mire ChArUco, coins détectés en jaune"><figcaption class="mono s" style="font-size:12px;margin-top:8px">Ce que voit le module · objectif grand angle 108° · <span class="y" data-k="seen_corners">—</span> coins lus par la station</figcaption></figure>
+  <div><div class="lab">Ce qu'on voit là</div><p class="big" style="font-size:17px">Le grillage courbé, c'est la distorsion de l'objectif : exactement ce que la station doit mesurer. Le capteur ajoute son bruit, son flou et l'assombrissement des coins. Le logiciel ne connaît rien de tout ça : il ne reçoit que l'image en 8 bits, comme sur un vrai banc.</p>
+  <a class="btn" style="border-color:var(--y);color:var(--y);margin-top:10px" href="station.html">▶ Voir les 21 prises s'enchaîner</a></div>
+ </div>
+</div></section>
+
+<section id="preuves"><div class="wrap">
+ <div class="lab">03 · Les preuves</div>
+ <h2>Chaque chiffre se compare à une vérité que le logiciel n'a jamais vue.</h2>
+ <div class="proof">
+  <div class="card"><h3>Sur images photoréalistes</h3><div class="s" style="margin-bottom:10px">module PR-0001 · vérité tirée au hasard, cachée à la station</div>
+   <table id="tcheck"><tr><th></th><th>vérité</th><th>mesuré</th><th>écart</th></tr></table>
+   <div class="note" id="glare">—</div></div>
+  <div class="card"><h3>Caméra-IMU</h3><div class="s" style="margin-bottom:10px">même module · 10 s d'excitation par le bras · gyroscope simulé</div>
+   <table id="timu"></table>
+   <div class="note">La translation caméra-IMU n'est pas estimée (il faut l'accéléromètre et une trajectoire continue, comme Kalibr) : elle vient du plan mécanique.</div></div>
+  <div class="card"><h3>Lot de 50 modules, à l'aveugle</h3><div class="s" style="margin-bottom:10px">13 modules piégés : focale, centre, distorsion, netteté, taches, pixels chauds…</div>
+   <table id="tlot"></table>
+   <div class="note">Et le code lui-même : 18 erreurs plantées une à une dans une copie, les 18 font échouer un test.</div></div>
+ </div>
+</div></section>
+
+<section id="limites"><div class="wrap">
+ <div class="lab">04 · Ce que ce n'est pas</div>
+ <h2>Une démo honnête dit où elle s'arrête.</h2>
+ <ul class="limits">
+  <li><b>Pas un vrai module de drone.</b> Les modules sont simulés ; le logiciel, lui, est celui qui tournerait sur un vrai banc (mêmes interfaces pour caméra, bras et éclairage).</li>
+  <li><b>Pas encore sur un vrai robot.</b> Les pilotes UR5e (RTDE), caméra industrielle (GenICam), éclairage et EEPROM sont écrits et testés contre des faux matériels ; la mise en service et l'axe optique sont prouvés sur une cellule simulée. Voir <a href="cellule.html">Sur la vraie ligne</a>.</li>
+  <li><b>Le champ plat reste analytique.</b> Pas de panneau lumineux modélisé dans Blender.</li>
+  <li><b>L'IMU est simulé</b> (bruit de type BMI088, biais, décalage d'horloge). Pas d'accéléromètre, pas de facteur d'échelle gyro.</li>
+  <li><b>Translation caméra-IMU non mesurée</b> : prise sur le plan mécanique.</li>
+  <li><b>Un seul module photoréaliste</b> ; le lot de 50 passe par le moteur de rendu interne, plus simple.</li>
+  <li><b>Pas de multi-caméra</b> : la rotation entre deux caméras d'un même drone se mesurerait avec la même mire, vue par les deux. C'est l'étape suivante.</li>
+  <li><b>Le reflet du panneau LED</b> a coûté 3 vues sur 21 : sur une vraie cellule, diffuseur ou panneau incliné. La station l'a vu ; elle n'a pas inventé de vue.</li>
+  <li><b>Essai sur une vraie caméra</b> : le même logiciel tourne avec une webcam USB (procédure fournie), pas encore avec un module de drone.</li>
+ </ul>
+</div></section>
+
+<div class="end"><div class="wrap"><h2>Regarder la station traiter un module, prise par prise.</h2><div class="btns" style="margin:0"><a class="btn k" href="station.html">▶ Station en marche</a><a class="btn" href="cellule.html">Sur la vraie ligne</a><a class="btn" href="vitrine/index.html">Tableau de bord ingénieur</a></div></div></div>
+<footer><div class="wrap">Démo construite par Kévin Rambaud · logiciel Python et OpenCV, rendu Blender Cycles · bras UR5e : modèle MuJoCo Menagerie (BSD) · éclairage : Poly Haven (CC0)</div></footer>
+
+<script src="media/station.js"></script>
+<script>
+(function(){
+ const x = Math.tan(54*Math.PI/180);
+ const fe=document.getElementById('fe'), feo=document.getElementById('feo');
+ function f(){const e=+fe.value/100;const d=Math.atan(x)-Math.atan(x/(1+e));feo.textContent=Math.round(100*d*100);
+  const a=-Math.atan2(70,470)-d*6;document.getElementById('fl2').setAttribute('x2',30+470*Math.cos(a)/Math.cos(Math.atan2(70,470)));document.getElementById('fl2').setAttribute('y2',100+470*Math.tan(a));}
+ const re=document.getElementById('re'), reo=document.getElementById('reo');
+ function g(){const e=+re.value*Math.PI/180;const m=1000*Math.sin(e);reo.textContent=m<10?m.toFixed(1).replace('.',','):Math.round(m);
+  document.getElementById('rl').setAttribute('y2',60+Math.min(55,m*1.6));}
+ fe.oninput=f;re.oninput=g;f();g();
+ const S=window.STATION; if(!S) return;
+ const fr=n=>String(n).replace('.',',');
+ const t=document.getElementById('tcheck'), u={fx:'px',fy:'px',cx:'px',cy:'px',k1:'',k2:''};
+ for(const [k,v] of Object.entries(S.truth_check)){const r=t.insertRow();r.innerHTML=`<td>${k}</td><td>${fr(v.truth.toFixed(k[0]==='k'?4:2))}</td><td>${fr(v.estimate.toFixed(k[0]==='k'?4:2))}</td><td class="y">${v.error>=0?'+':''}${fr(v.error.toFixed(k[0]==='k'?4:2))}</td>`;}
+ const U=S.unit, acc=U.views.filter(v=>v.accepted).length, ref=U.views.filter(v=>v.attempts.some(a=>!a.ok)).map(v=>v.label);
+ document.getElementById('glare').innerHTML=`Verdict <span class="verdict">${U.verdict==='PASS'?'CONFORME':U.verdict}</span> · ${acc} vues retenues sur 21 · reprojection ${fr(U.calibration.rms_px.toFixed(3))} px · validation ${fr(U.calibration.holdout_rms_px.toFixed(3))} px. Focale à ${fr((Math.abs(S.truth_check.fx.error)/S.truth_check.fx.truth*100).toFixed(2))} % près.`;
+ const hero=U.views.find(v=>v.label==='region-11'); const sc=document.querySelector('[data-k=seen_corners]'); if(hero&&S.corners[hero.index]) sc.textContent=S.corners[hero.index].length;
+ const ti=document.getElementById('timu'), C=S.camimu;
+ if(C){const rows=[['rotation, écart à la vérité',fr(C.error.rotation_deg.toFixed(3))+'°'],['incertitude (1σ)',fr(C.estimate.sigma_rot_deg.toFixed(3))+'°'],['décalage d\'horloge',fr(C.estimate.td_ms.toFixed(2))+' ms (vrai '+fr(C.truth.td_ms)+')'],['images exploitées',C.frames_used+' / '+C.frames],['verdict caméra-IMU',C.verdict==='PASS'?'<span class="verdict">CONFORME</span>':C.verdict]];
+  for(const [a,b] of rows){const r=ti.insertRow();r.innerHTML=`<td>${a}</td><td class="y">${b}</td>`;}}
+ else ti.innerHTML='<tr><td class="s">calcul en cours</td></tr>';
+ const L=S.lot.summary, tl=document.getElementById('tlot');
+ for(const [a,b] of [['modules',L.n],['conformes',L.pass],['rejetés',L.fail+' (13 piégés)'],['bons modules rejetés','0'],['cycle moyen',fr(L.cycle_mean_s.toFixed(1))+' s']]){const r=tl.insertRow();r.innerHTML=`<td>${a}</td><td class="y">${b}</td>`;}
+})();
+</script>
+</body>
+</html>

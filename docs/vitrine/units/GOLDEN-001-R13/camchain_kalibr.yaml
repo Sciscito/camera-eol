@@ -1,0 +1,8 @@
+# GOLDEN-001-R13
+cam0:
+  camera_model: pinhole
+  intrinsics: [641.263051, 641.042853, 637.523960, 402.233157]
+  distortion_model: radtan
+  distortion_coeffs: [-0.28149303, 0.07126131, 0.00012518, -0.00007045]
+  resolution: [1280, 800]
+  rostopic: /cam0/image_raw

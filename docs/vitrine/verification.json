@@ -1,0 +1,3119 @@
+{
+ "truth_sealed_ok": true,
+ "truth_sha256": "adecf22db0f57fbd91afc3ffd58792e5bfb96bcd44130a90d717aab2d3cd7207",
+ "confusion": {
+  "defective_rejected": 13,
+  "defective_missed": 0,
+  "good_rejected": 0,
+  "good_accepted": 37,
+  "rejected_wrong_cause": 0,
+  "retest": 0,
+  "retest_defective": 0,
+  "injected_but_in_spec": 0
+ },
+ "accuracy": {
+  "fx": {
+   "mean": 0.0020316746068306203,
+   "rms": 0.14744248539086285,
+   "max_abs": 0.34672993968376886,
+   "within_1sigma": 0.86,
+   "within_2sigma": 1.0,
+   "n": 50
+  },
+  "fy": {
+   "mean": 0.002181138518064927,
+   "rms": 0.15937818934964065,
+   "max_abs": 0.3529907487068158,
+   "within_1sigma": 0.78,
+   "within_2sigma": 1.0,
+   "n": 50
+  },
+  "cx": {
+   "mean": 0.015952545979039313,
+   "rms": 0.05233419574756099,
+   "max_abs": 0.13857506276769982,
+   "within_1sigma": 0.82,
+   "within_2sigma": 0.98,
+   "n": 50
+  },
+  "cy": {
+   "mean": -0.0008174594028457705,
+   "rms": 0.10524343246067064,
+   "max_abs": 0.2868577760841049,
+   "within_1sigma": 0.76,
+   "within_2sigma": 1.0,
+   "n": 50
+  },
+  "k1": {
+   "mean": 1.4694633049321392e-05,
+   "rms": 0.0001048694218874384,
+   "max_abs": 0.00025145821172484206,
+   "within_1sigma": 0.82,
+   "within_2sigma": 1.0,
+   "n": 50
+  },
+  "k2": {
+   "mean": -1.3064856522030377e-05,
+   "rms": 7.554133202575967e-05,
+   "max_abs": 0.0001781262522323468,
+   "within_1sigma": 0.84,
+   "within_2sigma": 1.0,
+   "n": 50
+  },
+  "p1": {
+   "mean": 2.9577517308721515e-07,
+   "rms": 9.794909934145927e-06,
+   "max_abs": 2.9950895047116144e-05,
+   "within_1sigma": 0.86,
+   "within_2sigma": 1.0,
+   "n": 50
+  },
+  "p2": {
+   "mean": -1.0214606420914303e-06,
+   "rms": 8.57033161845551e-06,
+   "max_abs": 2.1288867372311237e-05,
+   "within_1sigma": 0.82,
+   "within_2sigma": 1.0,
+   "n": 50
+  }
+ },
+ "bench_events": {
+  "occurred": 136,
+  "frames_refused": 134,
+  "tolerated": 2,
+  "refused_without_event": 7
+ },
+ "rows": [
+  {
+   "serial": "DEMO-001",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.09710676690872333,
+    "fy": -0.06937504788459137,
+    "cx": 0.05689437942510267,
+    "cy": 0.055090577890496206,
+    "k1": 0.00013963210722595099,
+    "k2": -8.717123279736172e-05,
+    "p1": 1.0396347837701215e-05,
+    "p2": 5.568654929251983e-06
+   },
+   "bench_events": [
+    {
+     "t": 8.697306389003849,
+     "pose": "region-11",
+     "events": [
+      "flou de bougé 2.2 px"
+     ],
+     "seq": 4,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 17.040127039467862,
+     "pose": "tilt-0",
+     "events": [
+      "flou de bougé 3.1 px"
+     ],
+     "seq": 9,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 2
+  },
+  {
+   "serial": "DEMO-002",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.05100885332637972,
+    "fy": -0.029364815791154797,
+    "cx": -0.010391673923777489,
+    "cy": 0.005321421688336159,
+    "k1": 9.615005838420343e-05,
+    "k2": -6.071606207613822e-05,
+    "p1": -7.136642266876978e-06,
+    "p2": 2.754198299968935e-06
+   },
+   "bench_events": [
+    {
+     "t": 13.797306389003852,
+     "pose": "region-21",
+     "events": [
+      "flou de bougé 2.9 px"
+     ],
+     "seq": 7,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-003",
+   "truth_defects": [
+    {
+     "detail": "centre optique décalé de 21.0 px",
+     "severity": 1.0,
+     "type": "lens_decenter"
+    }
+   ],
+   "real_defects": [
+    "lens_decenter"
+   ],
+   "expected": [
+    "PP_OFFSET"
+   ],
+   "truth_out_of_spec": [
+    "PP_OFFSET"
+   ],
+   "verdict": "FAIL",
+   "failures": [
+    "PP_OFFSET"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": 0.03189339009588821,
+    "fy": 0.06627081585281758,
+    "cx": 0.00940760591754497,
+    "cy": 0.06481536298650781,
+    "k1": 3.561888794662016e-05,
+    "k2": -1.1942715490279032e-05,
+    "p1": -9.514388928424017e-06,
+    "p2": 1.3314036250676223e-05
+   },
+   "bench_events": [
+    {
+     "t": 24.650858747033496,
+     "pose": "tilt-6",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 15,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 32.35085874703349,
+     "pose": "holdout-2",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 20,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 2
+  },
+  {
+   "serial": "DEMO-004",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.18177431919116316,
+    "fy": 0.21406312021906615,
+    "cx": 0.08450322439307456,
+    "cy": -0.14717393844114213,
+    "k1": -0.00012127210656998066,
+    "k2": 7.905966234987571e-05,
+    "p1": 7.210242749001978e-06,
+    "p2": -5.443384478120045e-06
+   },
+   "bench_events": [
+    {
+     "t": 12.097306389003851,
+     "pose": "region-20",
+     "events": [
+      "flou de bougé 2.1 px"
+     ],
+     "seq": 6,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 27.250858747033494,
+     "pose": "tilt-7",
+     "events": [
+      "flou de bougé 3.1 px"
+     ],
+     "seq": 17,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 2
+  },
+  {
+   "serial": "DEMO-005",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.1211345727421076,
+    "fy": -0.16495140150584575,
+    "cx": 0.0263796515625927,
+    "cy": 0.006577104439429604,
+    "k1": 8.924854293879125e-05,
+    "k2": -7.601643967394822e-05,
+    "p1": 5.439510026912129e-06,
+    "p2": -1.0894267999644996e-05
+   },
+   "bench_events": [
+    {
+     "t": 7.032987383158956,
+     "pose": "region-10",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 3,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-006",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.11325090917591751,
+    "fy": -0.13008636930908324,
+    "cx": 0.019007405781280795,
+    "cy": 0.018968606492990148,
+    "k1": 7.190650313415592e-05,
+    "k2": -4.5876068958672356e-05,
+    "p1": -1.2750971152475832e-06,
+    "p2": -1.512972949372065e-05
+   },
+   "bench_events": [
+    {
+     "t": 2.05,
+     "pose": "region-00",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 0,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 9.59730638900385,
+     "pose": "region-11",
+     "events": [
+      "flou de bougé 4.0 px"
+     ],
+     "seq": 5,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 13.897306389003852,
+     "pose": "region-20",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 8,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 23.634265881630057,
+     "pose": "tilt-3",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 15,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 36.75085874703348,
+     "pose": "holdout-3",
+     "events": [
+      "flou de bougé 3.2 px"
+     ],
+     "seq": 24,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    }
+   ],
+   "frames_refused": 5
+  },
+  {
+   "serial": "DEMO-007",
+   "truth_defects": [
+    {
+     "detail": "flou sigma 1.34 px",
+     "severity": 1.0,
+     "type": "defocus"
+    }
+   ],
+   "real_defects": [
+    "defocus"
+   ],
+   "expected": [
+    "SHARPNESS"
+   ],
+   "truth_out_of_spec": [],
+   "verdict": "FAIL",
+   "failures": [
+    "SHARPNESS"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": 0.2192293546079327,
+    "fy": 0.24500761054048326,
+    "cx": 0.13857506276769982,
+    "cy": -0.16662382350398275,
+    "k1": -0.00016265048645180968,
+    "k2": 0.00013144006492576965,
+    "p1": 1.0172247135504657e-05,
+    "p2": -9.553180268117851e-06
+   },
+   "bench_events": [
+    {
+     "t": 12.097306389003851,
+     "pose": "region-20",
+     "events": [
+      "flou de bougé 3.4 px"
+     ],
+     "seq": 6,
+     "refused": false,
+     "reasons": []
+    },
+    {
+     "t": 20.625628450717898,
+     "pose": "tilt-2",
+     "events": [
+      "flou de bougé 3.2 px"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "TOO_FEW_CORNERS"
+     ]
+    },
+    {
+     "t": 24.68066901851878,
+     "pose": "tilt-4",
+     "events": [
+      "flou de bougé 3.7 px"
+     ],
+     "seq": 16,
+     "refused": true,
+     "reasons": [
+      "TOO_FEW_CORNERS"
+     ]
+    },
+    {
+     "t": 31.750858747033508,
+     "pose": "tilt-7",
+     "events": [
+      "flou de bougé 3.7 px"
+     ],
+     "seq": 22,
+     "refused": true,
+     "reasons": [
+      "TOO_FEW_CORNERS"
+     ]
+    }
+   ],
+   "frames_refused": 10
+  },
+  {
+   "serial": "DEMO-008",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.10888697487996524,
+    "fy": -0.15160155799799213,
+    "cx": 0.11173728265544014,
+    "cy": -0.11441060095074818,
+    "k1": 5.1036165159334956e-05,
+    "k2": -3.902265335978261e-05,
+    "p1": 1.2205433508886133e-06,
+    "p2": -8.264691095038741e-06
+   },
+   "bench_events": [
+    {
+     "t": 26.350858747033495,
+     "pose": "tilt-7",
+     "events": [
+      "flou de bougé 2.9 px"
+     ],
+     "seq": 16,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 29.750858747033494,
+     "pose": "holdout-1",
+     "events": [
+      "flou de bougé 2.2 px"
+     ],
+     "seq": 18,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 35.75085874703348,
+     "pose": "tilt-7",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 22,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-009",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.08888580090183495,
+    "fy": 0.05892727078946791,
+    "cx": -0.03253886734182743,
+    "cy": 0.036378441640806614,
+    "k1": -6.160658632081706e-05,
+    "k2": 3.069461393304107e-05,
+    "p1": 1.1821999411587146e-05,
+    "p2": -8.583384389757514e-06
+   },
+   "bench_events": [
+    {
+     "t": 15.497306389003853,
+     "pose": "region-22",
+     "events": [
+      "flou de bougé 2.9 px"
+     ],
+     "seq": 8,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 20.625628450717898,
+     "pose": "tilt-2",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 2
+  },
+  {
+   "serial": "DEMO-010",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.08612546850781655,
+    "fy": 0.10650938416347344,
+    "cx": -0.023915944630630293,
+    "cy": 0.099527850574475,
+    "k1": 1.0832531729398909e-06,
+    "k2": -5.3323667282417775e-06,
+    "p1": -9.270473816906782e-06,
+    "p2": -8.772635408481463e-06
+   },
+   "bench_events": [
+    {
+     "t": 17.040127039467862,
+     "pose": "tilt-0",
+     "events": [
+      "flou de bougé 3.1 px",
+      "reflet sur la mire"
+     ],
+     "seq": 9,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-011",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.12992682986862292,
+    "fy": -0.14344438351997724,
+    "cx": 0.11701505454493599,
+    "cy": 0.04869850904537998,
+    "k1": 8.68179541642089e-05,
+    "k2": -8.283969677162772e-05,
+    "p1": -3.4566681111807343e-06,
+    "p2": -1.2454780128574994e-06
+   },
+   "bench_events": [
+    {
+     "t": 2.05,
+     "pose": "region-00",
+     "events": [
+      "flou de bougé 3.6 px",
+      "reflet sur la mire"
+     ],
+     "seq": 0,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 22.880669018518773,
+     "pose": "tilt-4",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 14,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 2
+  },
+  {
+   "serial": "DEMO-012",
+   "truth_defects": [
+    {
+     "detail": "2 particule(s)",
+     "severity": 1.0,
+     "type": "sensor_dust"
+    },
+    {
+     "detail": "tangentielle 0.0037",
+     "severity": 1.0,
+     "type": "tilted_lens"
+    }
+   ],
+   "real_defects": [
+    "sensor_dust",
+    "tilted_lens"
+   ],
+   "expected": [
+    "BLEMISH",
+    "TANGENTIAL"
+   ],
+   "truth_out_of_spec": [
+    "TANGENTIAL"
+   ],
+   "verdict": "FAIL",
+   "failures": [
+    "TANGENTIAL",
+    "BLEMISH"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": 0.046847755000044344,
+    "fy": 0.06884057290835699,
+    "cx": -0.022348569292717002,
+    "cy": -0.07436597068630135,
+    "k1": -6.292086279391373e-05,
+    "k2": 5.2479002825900345e-05,
+    "p1": 7.811779216041013e-06,
+    "p2": -5.125455816748416e-06
+   },
+   "bench_events": [
+    {
+     "t": 26.350858747033495,
+     "pose": "tilt-7",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 16,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 34.05085874703349,
+     "pose": "holdout-3",
+     "events": [
+      "flou de bougé 3.8 px"
+     ],
+     "seq": 21,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 34.950858747033486,
+     "pose": "holdout-3",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 22,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-013",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.1544086924899375,
+    "fy": 0.16185929562925594,
+    "cx": 0.0566558118039211,
+    "cy": -0.015723205389463146,
+    "k1": -9.908107063449911e-05,
+    "k2": 5.1484581251204364e-05,
+    "p1": 1.20085115139317e-06,
+    "p2": -1.3915086116449886e-06
+   },
+   "bench_events": [
+    {
+     "t": 31.450858747033493,
+     "pose": "holdout-2",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 19,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-014",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.007481469536742225,
+    "fy": 0.04076388945486542,
+    "cx": 0.02287697910037423,
+    "cy": 0.20675150473181247,
+    "k1": 0.00010490067168944517,
+    "k2": -6.476801289129197e-05,
+    "p1": -7.5947073459150854e-06,
+    "p2": 7.374105997786436e-06
+   },
+   "bench_events": [
+    {
+     "t": 2.05,
+     "pose": "region-00",
+     "events": [
+      "flou de bougé 3.2 px"
+     ],
+     "seq": 0,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 28.950858747033493,
+     "pose": "holdout-0",
+     "events": [
+      "flou de bougé 3.3 px"
+     ],
+     "seq": 18,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 30.650858747033492,
+     "pose": "holdout-1",
+     "events": [
+      "flou de bougé 2.6 px"
+     ],
+     "seq": 19,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 34.950858747033486,
+     "pose": "holdout-3",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 22,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 4
+  },
+  {
+   "serial": "DEMO-015",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.18871666419158828,
+    "fy": 0.18453866286370157,
+    "cx": -0.01911903145889937,
+    "cy": 0.0673076928037517,
+    "k1": -0.00010178703373669995,
+    "k2": 8.43846064341458e-05,
+    "p1": 6.4722283917260925e-06,
+    "p2": -5.641912490410078e-06
+   },
+   "bench_events": [
+    {
+     "t": 2.05,
+     "pose": "region-00",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 0,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 11.29730638900385,
+     "pose": "region-12",
+     "events": [
+      "flou de bougé 3.8 px"
+     ],
+     "seq": 6,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 20.36573249230146,
+     "pose": "tilt-1",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 24.680669018518778,
+     "pose": "tilt-4",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 16,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 4
+  },
+  {
+   "serial": "DEMO-016",
+   "truth_defects": [
+    {
+     "detail": "focale +3.4 %",
+     "severity": 1.0,
+     "type": "focal_spacer"
+    }
+   ],
+   "real_defects": [
+    "focal_spacer"
+   ],
+   "expected": [
+    "FOCAL"
+   ],
+   "truth_out_of_spec": [
+    "FOCAL"
+   ],
+   "verdict": "FAIL",
+   "failures": [
+    "FOCAL"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": -0.2374433482443692,
+    "fy": -0.26391446810657726,
+    "cx": -0.005115347009336801,
+    "cy": -0.051748230267719464,
+    "k1": 0.00017047067096381818,
+    "k2": -0.0001461752559898527,
+    "p1": 1.6696022085240284e-06,
+    "p2": 1.7231324423833106e-06
+   },
+   "bench_events": [
+    {
+     "t": 17.040127039467862,
+     "pose": "tilt-0",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 9,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 17.940127039467864,
+     "pose": "tilt-0",
+     "events": [
+      "flou de bougé 3.6 px"
+     ],
+     "seq": 10,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 20.365732492301465,
+     "pose": "tilt-1",
+     "events": [
+      "flou de bougé 2.9 px"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 25.878395338844314,
+     "pose": "tilt-5",
+     "events": [
+      "flou de bougé 3.3 px"
+     ],
+     "seq": 17,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 35.050858747033494,
+     "pose": "holdout-2",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 23,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 35.95085874703349,
+     "pose": "holdout-2",
+     "events": [
+      "flou de bougé 3.2 px"
+     ],
+     "seq": 24,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 6
+  },
+  {
+   "serial": "DEMO-017",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.019962635083402347,
+    "fy": -0.03507083150054768,
+    "cx": 0.08676648442360602,
+    "cy": -0.04186795136388355,
+    "k1": -8.151155582408753e-05,
+    "k2": 2.7519746449128357e-05,
+    "p1": -7.728897273132887e-06,
+    "p2": 1.3574781683490549e-05
+   },
+   "bench_events": [
+    {
+     "t": 3.7499999999999996,
+     "pose": "region-01",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 1,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-018",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.1670465597387647,
+    "fy": -0.19775224884915588,
+    "cx": -0.018895136130709034,
+    "cy": 0.028899549631034915,
+    "k1": 1.3442505364669177e-05,
+    "k2": -5.039944017422304e-05,
+    "p1": 1.3583662668837564e-05,
+    "p2": 2.681796592098796e-06
+   },
+   "bench_events": [
+    {
+     "t": 7.032987383158956,
+     "pose": "region-10",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 3,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 7.932987383158956,
+     "pose": "region-10",
+     "events": [
+      "flou de bougé 2.4 px"
+     ],
+     "seq": 4,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 11.297306389003849,
+     "pose": "region-12",
+     "events": [
+      "flou de bougé 3.7 px"
+     ],
+     "seq": 6,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 17.29730638900385,
+     "pose": "region-22",
+     "events": [
+      "flou de bougé 4.0 px"
+     ],
+     "seq": 10,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 29.050858747033494,
+     "pose": "tilt-7",
+     "events": [
+      "flou de bougé 2.6 px"
+     ],
+     "seq": 19,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 36.75085874703348,
+     "pose": "holdout-3",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 24,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 6
+  },
+  {
+   "serial": "DEMO-019",
+   "truth_defects": [
+    {
+     "detail": "194 pixels chauds",
+     "severity": 1.0,
+     "type": "hot_pixels"
+    }
+   ],
+   "real_defects": [
+    "hot_pixels"
+   ],
+   "expected": [
+    "HOT_PIXELS"
+   ],
+   "truth_out_of_spec": [],
+   "verdict": "FAIL",
+   "failures": [
+    "HOT_PIXELS"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": -0.16279270481231833,
+    "fy": -0.23875505643218276,
+    "cx": -0.06433511831016858,
+    "cy": -0.04019053238539527,
+    "k1": 8.65188213917123e-05,
+    "k2": -8.891497148069694e-05,
+    "p1": 7.183946341421149e-06,
+    "p2": -3.148605993897333e-06
+   },
+   "bench_events": [
+    {
+     "t": 13.797306389003852,
+     "pose": "region-21",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 7,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-020",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.097758601769101,
+    "fy": 0.05338964719157957,
+    "cx": -0.002687202852371229,
+    "cy": -0.183134678471788,
+    "k1": -7.924401198627917e-05,
+    "k2": 5.9925323063536595e-05,
+    "p1": -7.92887958586154e-06,
+    "p2": 8.128150008834172e-06
+   },
+   "bench_events": [
+    {
+     "t": 12.097306389003851,
+     "pose": "region-20",
+     "events": [
+      "flou de bougé 3.4 px"
+     ],
+     "seq": 6,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 12.997306389003851,
+     "pose": "region-20",
+     "events": [
+      "flou de bougé 2.5 px",
+      "reflet sur la mire"
+     ],
+     "seq": 7,
+     "refused": true,
+     "reasons": [
+      "GLARE",
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 33.25085874703349,
+     "pose": "holdout-2",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 21,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-021",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.11867918552275114,
+    "fy": 0.11476914786294401,
+    "cx": -0.01788844951909141,
+    "cy": 0.08531439003388641,
+    "k1": -6.816950461119298e-05,
+    "k2": 5.423645471139271e-05,
+    "p1": 3.6024908268099246e-06,
+    "p2": -8.617930932349751e-06
+   },
+   "bench_events": [
+    {
+     "t": 10.39730638900385,
+     "pose": "region-12",
+     "events": [
+      "flou de bougé 2.7 px"
+     ],
+     "seq": 5,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 34.52311820981757,
+     "pose": "region-12",
+     "events": [
+      "flou de bougé 3.9 px"
+     ],
+     "seq": 21,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 2
+  },
+  {
+   "serial": "DEMO-022",
+   "truth_defects": [
+    {
+     "detail": "k1 = -0.351",
+     "severity": 1.0,
+     "type": "wrong_lens"
+    }
+   ],
+   "real_defects": [
+    "wrong_lens"
+   ],
+   "expected": [
+    "FOCAL",
+    "K1",
+    "K2"
+   ],
+   "truth_out_of_spec": [
+    "K1"
+   ],
+   "verdict": "FAIL",
+   "failures": [
+    "K1"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": 0.20733050756871307,
+    "fy": 0.24247072381240287,
+    "cx": 0.03196683369014863,
+    "cy": -0.022717917822888012,
+    "k1": -0.00013415123898213865,
+    "k2": 0.00012058102141560001,
+    "p1": -9.543939740514938e-06,
+    "p2": -5.702351709338188e-06
+   },
+   "bench_events": [
+    {
+     "t": 5.332987383158957,
+     "pose": "region-02",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 2,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 21.834265881630056,
+     "pose": "tilt-3",
+     "events": [
+      "flou de bougé 3.2 px"
+     ],
+     "seq": 13,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 26.450858747033497,
+     "pose": "tilt-6",
+     "events": [
+      "flou de bougé 3.2 px"
+     ],
+     "seq": 17,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-023",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.09437460115009344,
+    "fy": -0.058973757021249185,
+    "cx": -0.0230537917689162,
+    "cy": -0.07567810653819151,
+    "k1": 0.0001342256800578312,
+    "k2": -9.304653742447933e-05,
+    "p1": 2.8324067039629092e-06,
+    "p2": 3.02835430344788e-06
+   },
+   "bench_events": [
+    {
+     "t": 5.332987383158957,
+     "pose": "region-02",
+     "events": [
+      "flou de bougé 2.7 px"
+     ],
+     "seq": 2,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-024",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.12879943582208853,
+    "fy": 0.1465826916687547,
+    "cx": -0.003659610614022313,
+    "cy": 0.006816582363626367,
+    "k1": -0.00010078804035795752,
+    "k2": 7.090026467188038e-05,
+    "p1": 3.770322446381444e-06,
+    "p2": 8.825414628707898e-06
+   },
+   "bench_events": [
+    {
+     "t": 12.097306389003851,
+     "pose": "region-20",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 6,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-025",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.09747168777732895,
+    "fy": 0.08442007608789481,
+    "cx": 0.045380394722883466,
+    "cy": 0.032358638943492224,
+    "k1": -0.00012983268915711665,
+    "k2": 6.03119558834353e-05,
+    "p1": -8.779374890201122e-06,
+    "p2": 2.4427932710703744e-06
+   },
+   "bench_events": [
+    {
+     "t": 23.178395338844307,
+     "pose": "tilt-5",
+     "events": [
+      "flou de bougé 3.1 px"
+     ],
+     "seq": 14,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 28.950858747033497,
+     "pose": "holdout-0",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 18,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 34.95085874703349,
+     "pose": "holdout-3",
+     "events": [
+      "flou de bougé 3.7 px"
+     ],
+     "seq": 22,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-026",
+   "truth_defects": [
+    {
+     "detail": "éclairement des coins 0.26",
+     "severity": 1.0,
+     "type": "vignetting"
+    }
+   ],
+   "real_defects": [
+    "vignetting"
+   ],
+   "expected": [
+    "SHADING"
+   ],
+   "truth_out_of_spec": [],
+   "verdict": "FAIL",
+   "failures": [
+    "SHADING"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": -0.1683006226779753,
+    "fy": -0.18400214751045496,
+    "cx": 0.02045763391458877,
+    "cy": -0.04005888457868423,
+    "k1": 9.15462083423968e-05,
+    "k2": -7.384462671693182e-05,
+    "p1": -1.6094922886555505e-06,
+    "p2": 1.1410931245800634e-06
+   },
+   "bench_events": [
+    {
+     "t": 8.697306389003849,
+     "pose": "region-11",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 4,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-027",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.08588094613230624,
+    "fy": -0.1282493985123665,
+    "cx": -0.0702241734755944,
+    "cy": -0.10808035791467319,
+    "k1": 8.514288625960376e-05,
+    "k2": -5.247811275890801e-05,
+    "p1": 2.7019641135227407e-06,
+    "p2": 4.207723845190146e-06
+   },
+   "bench_events": [
+    {
+     "t": 18.56573249230146,
+     "pose": "tilt-1",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 10,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-028",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.06428688838673224,
+    "fy": -0.04803902307003227,
+    "cx": -0.06131388731535026,
+    "cy": -0.04688744711916115,
+    "k1": 0.0001680360074624021,
+    "k2": -8.997760827287454e-05,
+    "p1": 2.641712715773393e-06,
+    "p2": 1.2430235139678089e-05
+   },
+   "bench_events": [
+    {
+     "t": 15.497306389003853,
+     "pose": "region-22",
+     "events": [
+      "flou de bougé 3.9 px"
+     ],
+     "seq": 8,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 17.040127039467862,
+     "pose": "tilt-0",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 9,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 20.625628450717898,
+     "pose": "tilt-2",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 29.8508587470335,
+     "pose": "holdout-0",
+     "events": [
+      "flou de bougé 3.3 px"
+     ],
+     "seq": 19,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 4
+  },
+  {
+   "serial": "DEMO-029",
+   "truth_defects": [
+    {
+     "detail": "centre optique décalé de 13.3 px",
+     "severity": 0.7,
+     "type": "lens_decenter"
+    }
+   ],
+   "real_defects": [
+    "lens_decenter"
+   ],
+   "expected": [
+    "PP_OFFSET"
+   ],
+   "truth_out_of_spec": [
+    "PP_OFFSET"
+   ],
+   "verdict": "FAIL",
+   "failures": [
+    "PP_OFFSET"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": -0.12262960122677669,
+    "fy": -0.11475269904201468,
+    "cx": -0.0548832025650654,
+    "cy": 0.049000372879959286,
+    "k1": 9.21983822529393e-05,
+    "k2": -7.046625555820474e-05,
+    "p1": 2.1073837157522476e-05,
+    "p2": 2.1076823289230436e-06
+   },
+   "bench_events": [
+    {
+     "t": 12.097306389003851,
+     "pose": "region-20",
+     "events": [
+      "flou de bougé 2.2 px"
+     ],
+     "seq": 6,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 19.725628450717895,
+     "pose": "tilt-2",
+     "events": [
+      "flou de bougé 3.2 px"
+     ],
+     "seq": 11,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 20.625628450717898,
+     "pose": "tilt-2",
+     "events": [
+      "flou de bougé 3.3 px",
+      "reflet sur la mire"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "GLARE",
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 33.2508587470335,
+     "pose": "holdout-2",
+     "events": [
+      "flou de bougé 2.6 px"
+     ],
+     "seq": 21,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 4
+  },
+  {
+   "serial": "DEMO-030",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.09578881379616178,
+    "fy": 0.11678652010834867,
+    "cx": 0.04197473957140119,
+    "cy": -0.030029421381243537,
+    "k1": -4.7643188884727294e-05,
+    "k2": 4.365938525630053e-05,
+    "p1": -6.064620055809826e-06,
+    "p2": -2.1288867372311237e-05
+   },
+   "bench_events": [
+    {
+     "t": 7.032987383158956,
+     "pose": "region-10",
+     "events": [
+      "flou de bougé 2.4 px"
+     ],
+     "seq": 3,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 27.250858747033494,
+     "pose": "tilt-7",
+     "events": [
+      "flou de bougé 3.5 px"
+     ],
+     "seq": 17,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 32.35085874703349,
+     "pose": "holdout-2",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 20,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-031",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.07068637096756447,
+    "fy": 0.06739557501077797,
+    "cx": 0.05495331235499634,
+    "cy": 0.2868577760841049,
+    "k1": -3.3595319029910975e-05,
+    "k2": -1.380281273860584e-06,
+    "p1": -2.9950895047116144e-05,
+    "p2": 3.1359455972233965e-06
+   },
+   "bench_events": [
+    {
+     "t": 3.7499999999999996,
+     "pose": "region-01",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 1,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 16.39730638900385,
+     "pose": "region-22",
+     "events": [
+      "flou de bougé 2.5 px"
+     ],
+     "seq": 9,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 25.550858747033494,
+     "pose": "tilt-6",
+     "events": [
+      "flou de bougé 3.1 px"
+     ],
+     "seq": 16,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-032",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.15115398499676758,
+    "fy": -0.15942888611959916,
+    "cx": 0.02673193818270647,
+    "cy": -0.0035165539222816733,
+    "k1": 4.6742212472861144e-05,
+    "k2": -5.485292201830305e-05,
+    "p1": -1.515998003274858e-06,
+    "p2": -7.0993908573627185e-06
+   },
+   "bench_events": [
+    {
+     "t": 17.040127039467862,
+     "pose": "tilt-0",
+     "events": [
+      "flou de bougé 2.7 px"
+     ],
+     "seq": 9,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 17.940127039467864,
+     "pose": "tilt-0",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 10,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 22.734265881630062,
+     "pose": "tilt-3",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 14,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 32.4508587470335,
+     "pose": "holdout-1",
+     "events": [
+      "flou de bougé 2.4 px"
+     ],
+     "seq": 21,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 4
+  },
+  {
+   "serial": "DEMO-033",
+   "truth_defects": [
+    {
+     "detail": "tangentielle 0.0045",
+     "severity": 1.0,
+     "type": "tilted_lens"
+    }
+   ],
+   "real_defects": [
+    "tilted_lens"
+   ],
+   "expected": [
+    "TANGENTIAL"
+   ],
+   "truth_out_of_spec": [
+    "TANGENTIAL"
+   ],
+   "verdict": "FAIL",
+   "failures": [
+    "TANGENTIAL"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": 0.2545084845119163,
+    "fy": 0.2499950792476966,
+    "cx": 0.08743511325837972,
+    "cy": 0.12743837856487517,
+    "k1": -7.642304898208829e-05,
+    "k2": 6.537011580011465e-05,
+    "p1": -2.45777002008782e-06,
+    "p2": -9.317058777768249e-06
+   },
+   "bench_events": [
+    {
+     "t": 19.725628450717895,
+     "pose": "tilt-2",
+     "events": [
+      "flou de bougé 3.9 px"
+     ],
+     "seq": 11,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-034",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.08803658109889057,
+    "fy": -0.08791328547806643,
+    "cx": 0.03605919127710422,
+    "cy": -0.13147308031267357,
+    "k1": 0.0001241072820748479,
+    "k2": -8.6367982107316e-05,
+    "p1": 1.2869958065907575e-05,
+    "p2": 1.2820257994057191e-05
+   },
+   "bench_events": [
+    {
+     "t": 10.39730638900385,
+     "pose": "region-12",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 5,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 16.39730638900385,
+     "pose": "region-22",
+     "events": [
+      "flou de bougé 3.1 px",
+      "reflet sur la mire"
+     ],
+     "seq": 9,
+     "refused": true,
+     "reasons": [
+      "GLARE",
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 17.297306389003854,
+     "pose": "region-22",
+     "events": [
+      "flou de bougé 2.6 px"
+     ],
+     "seq": 10,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 27.3508587470335,
+     "pose": "tilt-6",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 18,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 33.3508587470335,
+     "pose": "holdout-1",
+     "events": [
+      "flou de bougé 2.5 px"
+     ],
+     "seq": 22,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 5
+  },
+  {
+   "serial": "DEMO-035",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.14865159427256458,
+    "fy": -0.11561673558571783,
+    "cx": -0.028224971376630492,
+    "cy": -0.00320826690932563,
+    "k1": 0.00012480148397264745,
+    "k2": -8.99218846445865e-05,
+    "p1": 4.441836264498507e-06,
+    "p2": 8.447898538026287e-06
+   },
+   "bench_events": [
+    {
+     "t": 20.934265881630058,
+     "pose": "tilt-3",
+     "events": [
+      "flou de bougé 3.5 px"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 21.83426588163006,
+     "pose": "tilt-3",
+     "events": [
+      "flou de bougé 4.0 px"
+     ],
+     "seq": 13,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 28.950858747033497,
+     "pose": "holdout-0",
+     "events": [
+      "flou de bougé 2.8 px"
+     ],
+     "seq": 18,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 35.75085874703348,
+     "pose": "tilt-3",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 22,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 4
+  },
+  {
+   "serial": "DEMO-036",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.10274091388930628,
+    "fy": -0.07659030775369047,
+    "cx": 0.04828382358300587,
+    "cy": 0.1247643666470708,
+    "k1": 0.00015954383773830738,
+    "k2": -9.210845439677762e-05,
+    "p1": 1.2086494132704419e-05,
+    "p2": -1.9000631003849786e-05
+   },
+   "bench_events": [
+    {
+     "t": 8.697306389003849,
+     "pose": "region-11",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 4,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 20.625628450717894,
+     "pose": "tilt-2",
+     "events": [
+      "flou de bougé 3.1 px"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 21.525628450717896,
+     "pose": "tilt-2",
+     "events": [
+      "flou de bougé 2.8 px"
+     ],
+     "seq": 13,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 36.65085874703348,
+     "pose": "tilt-2",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 23,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 4
+  },
+  {
+   "serial": "DEMO-037",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.18690561941559736,
+    "fy": -0.19729629254220526,
+    "cx": 0.08172994987978655,
+    "cy": 0.08321536461380674,
+    "k1": 4.065277966086578e-05,
+    "k2": -3.3369527937809895e-05,
+    "p1": -7.302114999181719e-06,
+    "p2": -1.0283437196427752e-05
+   },
+   "bench_events": [
+    {
+     "t": 2.05,
+     "pose": "region-00",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 0,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-038",
+   "truth_defects": [
+    {
+     "detail": "flou sigma 1.10 px",
+     "severity": 0.6,
+     "type": "defocus"
+    }
+   ],
+   "real_defects": [
+    "defocus"
+   ],
+   "expected": [
+    "SHARPNESS"
+   ],
+   "truth_out_of_spec": [],
+   "verdict": "FAIL",
+   "failures": [
+    "SHARPNESS"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": 0.34672993968376886,
+    "fy": 0.3529907487068158,
+    "cx": 0.009340431786426961,
+    "cy": 0.05754840779678716,
+    "k1": -0.00025145821172484206,
+    "k2": 0.0001781262522323468,
+    "p1": -1.8482470495693733e-07,
+    "p2": -1.142370622875743e-06
+   },
+   "bench_events": [
+    {
+     "t": 7.032987383158956,
+     "pose": "region-10",
+     "events": [
+      "flou de bougé 2.9 px",
+      "reflet sur la mire"
+     ],
+     "seq": 3,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 25.550858747033494,
+     "pose": "tilt-6",
+     "events": [
+      "flou de bougé 3.3 px"
+     ],
+     "seq": 16,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 32.35085874703349,
+     "pose": "holdout-2",
+     "events": [
+      "flou de bougé 2.1 px"
+     ],
+     "seq": 20,
+     "refused": false,
+     "reasons": []
+    }
+   ],
+   "frames_refused": 2
+  },
+  {
+   "serial": "DEMO-039",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.07075137155129596,
+    "fy": 0.07121056846017382,
+    "cx": -0.0421490987002926,
+    "cy": -0.007109158093783208,
+    "k1": -5.188271563555391e-05,
+    "k2": 3.337097377242859e-05,
+    "p1": -7.0918788218962e-07,
+    "p2": -4.632167324757042e-06
+   },
+   "bench_events": [
+    {
+     "t": 15.497306389003853,
+     "pose": "region-22",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 8,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 24.07839533884431,
+     "pose": "tilt-5",
+     "events": [
+      "flou de bougé 2.8 px"
+     ],
+     "seq": 15,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 26.4508587470335,
+     "pose": "tilt-6",
+     "events": [
+      "flou de bougé 2.3 px"
+     ],
+     "seq": 17,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 31.550858747033498,
+     "pose": "holdout-1",
+     "events": [
+      "flou de bougé 3.0 px"
+     ],
+     "seq": 20,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 4
+  },
+  {
+   "serial": "DEMO-040",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.1533918095478839,
+    "fy": 0.16642386891851402,
+    "cx": 0.07015412124667364,
+    "cy": -0.08813891456367173,
+    "k1": -8.928034778327154e-05,
+    "k2": 6.955209563468123e-05,
+    "p1": -2.0945550341810796e-05,
+    "p2": -1.2732358685574926e-05
+   },
+   "bench_events": [
+    {
+     "t": 29.750858747033494,
+     "pose": "holdout-1",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 18,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-041",
+   "truth_defects": [
+    {
+     "detail": "focale -2.3 %",
+     "severity": 0.7,
+     "type": "focal_spacer"
+    },
+    {
+     "detail": "1 particule(s)",
+     "severity": 1.0,
+     "type": "sensor_dust"
+    }
+   ],
+   "real_defects": [
+    "focal_spacer",
+    "sensor_dust"
+   ],
+   "expected": [
+    "BLEMISH",
+    "FOCAL"
+   ],
+   "truth_out_of_spec": [
+    "FOCAL"
+   ],
+   "verdict": "FAIL",
+   "failures": [
+    "FOCAL",
+    "BLEMISH"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": -0.2840501616473148,
+    "fy": -0.3085554269075601,
+    "cx": 0.03828060354396712,
+    "cy": 0.2355361695405236,
+    "k1": 0.000189443144836543,
+    "k2": -0.00013287187141987344,
+    "p1": -2.1640888650793403e-05,
+    "p2": -2.1527634790346616e-06
+   },
+   "bench_events": [
+    {
+     "t": 26.350858747033495,
+     "pose": "tilt-7",
+     "events": [
+      "flou de bougé 3.4 px"
+     ],
+     "seq": 16,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-042",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.10143802838422289,
+    "fy": 0.15833357333337972,
+    "cx": 0.08045784767818986,
+    "cy": -0.015374903042811638,
+    "k1": 1.765817114879331e-05,
+    "k2": -1.6160365716944014e-05,
+    "p1": 1.4190070534806672e-05,
+    "p2": 4.200022332536096e-06
+   },
+   "bench_events": [
+    {
+     "t": 7.032987383158956,
+     "pose": "region-10",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 3,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 11.297306389003849,
+     "pose": "region-12",
+     "events": [
+      "flou de bougé 2.4 px"
+     ],
+     "seq": 6,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 17.94012703946786,
+     "pose": "tilt-0",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 10,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 18.840127039467863,
+     "pose": "tilt-0",
+     "events": [
+      "flou de bougé 3.9 px"
+     ],
+     "seq": 11,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 21.525628450717896,
+     "pose": "tilt-2",
+     "events": [
+      "flou de bougé 3.0 px"
+     ],
+     "seq": 13,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 5
+  },
+  {
+   "serial": "DEMO-043",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.055819108559830966,
+    "fy": -0.06253810098951362,
+    "cx": -0.016392073481938496,
+    "cy": 0.1781739843100354,
+    "k1": 3.604364112080871e-05,
+    "k2": -2.9214893497157834e-05,
+    "p1": -2.07002547736513e-06,
+    "p2": 5.5514749585950924e-06
+   },
+   "bench_events": [
+    {
+     "t": 15.497306389003853,
+     "pose": "region-22",
+     "events": [
+      "flou de bougé 4.0 px"
+     ],
+     "seq": 8,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 28.950858747033497,
+     "pose": "holdout-0",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 18,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 29.8508587470335,
+     "pose": "holdout-0",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 19,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-044",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.18108238874117433,
+    "fy": 0.16745655500119483,
+    "cx": -0.018628389888021957,
+    "cy": 0.01253334147526175,
+    "k1": -2.4537147049641383e-05,
+    "k2": 2.628748261039593e-05,
+    "p1": -3.089426009636825e-06,
+    "p2": 1.3037024609945081e-05
+   },
+   "bench_events": [
+    {
+     "t": 7.032987383158956,
+     "pose": "region-10",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 3,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 11.297306389003849,
+     "pose": "region-12",
+     "events": [
+      "flou de bougé 2.8 px"
+     ],
+     "seq": 6,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 31.55085874703349,
+     "pose": "holdout-1",
+     "events": [
+      "flou de bougé 3.4 px"
+     ],
+     "seq": 20,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 34.15085874703348,
+     "pose": "holdout-2",
+     "events": [
+      "flou de bougé 3.7 px"
+     ],
+     "seq": 22,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    }
+   ],
+   "frames_refused": 4
+  },
+  {
+   "serial": "DEMO-045",
+   "truth_defects": [
+    {
+     "detail": "2 particule(s)",
+     "severity": 0.6,
+     "type": "sensor_dust"
+    }
+   ],
+   "real_defects": [
+    "sensor_dust"
+   ],
+   "expected": [
+    "BLEMISH"
+   ],
+   "truth_out_of_spec": [],
+   "verdict": "FAIL",
+   "failures": [
+    "BLEMISH"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": 0.05555262497500735,
+    "fy": 0.03676099792369314,
+    "cx": -0.004594834734916731,
+    "cy": -0.1721261270348009,
+    "k1": -1.1388701312398108e-05,
+    "k2": -3.4049284726861417e-06,
+    "p1": 1.0707928604153957e-05,
+    "p2": -6.525906529744134e-06
+   },
+   "bench_events": [
+    {
+     "t": 20.934265881630058,
+     "pose": "tilt-3",
+     "events": [
+      "flou de bougé 2.7 px"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 25.550858747033498,
+     "pose": "tilt-6",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 16,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 28.1508587470335,
+     "pose": "tilt-7",
+     "events": [
+      "flou de bougé 2.9 px"
+     ],
+     "seq": 18,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-046",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": 0.2378920092869521,
+    "fy": 0.28402793269322046,
+    "cx": -0.005871950702953654,
+    "cy": -0.04362951815249971,
+    "k1": -7.550976295961354e-05,
+    "k2": 4.562682284256492e-05,
+    "p1": 5.584714719377749e-06,
+    "p2": 1.1975890087396772e-05
+   },
+   "bench_events": [
+    {
+     "t": 18.56573249230146,
+     "pose": "tilt-1",
+     "events": [
+      "flou de bougé 3.6 px"
+     ],
+     "seq": 10,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 30.650858747033496,
+     "pose": "holdout-1",
+     "events": [
+      "flou de bougé 2.1 px"
+     ],
+     "seq": 19,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 34.95085874703349,
+     "pose": "holdout-3",
+     "events": [
+      "flou de bougé 3.5 px"
+     ],
+     "seq": 22,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    },
+    {
+     "t": 35.85085874703349,
+     "pose": "holdout-3",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 23,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 36.75085874703349,
+     "pose": "holdout-3",
+     "events": [
+      "flou de bougé 2.1 px"
+     ],
+     "seq": 24,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 5
+  },
+  {
+   "serial": "DEMO-047",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.013099135725155975,
+    "fy": -0.016678166937140304,
+    "cx": 0.04573744869958318,
+    "cy": 0.04931973276006829,
+    "k1": 4.2942569608794834e-05,
+    "k2": -2.3201499719488483e-05,
+    "p1": 1.6590816768899614e-06,
+    "p2": -5.719984084991366e-06
+   },
+   "bench_events": [
+    {
+     "t": 8.697306389003849,
+     "pose": "region-11",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 4,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 16.39730638900385,
+     "pose": "region-22",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 9,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 2
+  },
+  {
+   "serial": "DEMO-048",
+   "truth_defects": [
+    {
+     "detail": "k1 = -0.367",
+     "severity": 1.0,
+     "type": "wrong_lens"
+    }
+   ],
+   "real_defects": [
+    "wrong_lens"
+   ],
+   "expected": [
+    "FOCAL",
+    "K1",
+    "K2"
+   ],
+   "truth_out_of_spec": [
+    "FOCAL",
+    "K1"
+   ],
+   "verdict": "FAIL",
+   "failures": [
+    "FOCAL",
+    "K1"
+   ],
+   "outcome": "REJET JUSTE",
+   "cause_ok": true,
+   "param_error": {
+    "fx": -0.04280855680531204,
+    "fy": -0.029788452433081147,
+    "cx": -0.04565970766282135,
+    "cy": -0.12174684701193428,
+    "k1": 7.527219341207925e-05,
+    "k2": -5.261332420164466e-05,
+    "p1": 1.475827134281147e-05,
+    "p2": 5.720988478449666e-06
+   },
+   "bench_events": [
+    {
+     "t": 13.797306389003852,
+     "pose": "region-21",
+     "events": [
+      "flou de bougé 3.0 px"
+     ],
+     "seq": 7,
+     "refused": true,
+     "reasons": [
+      "MOTION_BLUR"
+     ]
+    }
+   ],
+   "frames_refused": 1
+  },
+  {
+   "serial": "DEMO-049",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.056951180821442904,
+    "fy": -0.06078642658701483,
+    "cx": -0.02996911509671918,
+    "cy": -0.23804362977807614,
+    "k1": -3.6228238025626247e-06,
+    "k2": -1.9743079434184074e-05,
+    "p1": -1.8604962636657127e-06,
+    "p2": -1.4690473432456795e-06
+   },
+   "bench_events": [
+    {
+     "t": 20.934265881630058,
+     "pose": "tilt-3",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 12,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 22.880669018518777,
+     "pose": "tilt-4",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 14,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    },
+    {
+     "t": 23.78066901851878,
+     "pose": "tilt-4",
+     "events": [
+      "reflet sur la mire"
+     ],
+     "seq": 15,
+     "refused": true,
+     "reasons": [
+      "GLARE"
+     ]
+    }
+   ],
+   "frames_refused": 3
+  },
+  {
+   "serial": "DEMO-050",
+   "truth_defects": [],
+   "real_defects": [],
+   "expected": [],
+   "truth_out_of_spec": [],
+   "verdict": "PASS",
+   "failures": [],
+   "outcome": "BON ACCEPTÉ",
+   "cause_ok": null,
+   "param_error": {
+    "fx": -0.27235312359402997,
+    "fy": -0.27721211515881805,
+    "cx": -0.029274878960677597,
+    "cy": -0.025029032443683263,
+    "k1": 0.00022790548509959985,
+    "k2": -0.00016405418020111473,
+    "p1": -1.0684932321495188e-05,
+    "p2": -6.386187568818187e-06
+   },
+   "bench_events": [
+    {
+     "t": 2.05,
+     "pose": "region-00",
+     "events": [
+      "flou de bougé 2.8 px"
+     ],
+     "seq": 0,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    },
+    {
+     "t": 8.697306389003849,
+     "pose": "region-11",
+     "events": [
+      "flou de bougé 2.3 px"
+     ],
+     "seq": 4,
+     "refused": true,
+     "reasons": [
+      "BLUR_OUTLIER"
+     ]
+    }
+   ],
+   "frames_refused": 2
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+runs/
+*.log
+__pycache__/
+.pytest_cache/
+*.tmp
+board.png

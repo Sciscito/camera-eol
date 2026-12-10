@@ -1,0 +1,19 @@
+%YAML:1.0
+---
+serial: DEMO-023
+image_width: 1280
+image_height: 800
+camera_matrix: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [ 638.84518525595558, 0., 636.94343744181504, 0.,
+       639.42059827217588, 397.18823417814065, 0., 0., 1. ]
+distortion_model: plumb_bob
+distortion_coefficients: !!opencv-matrix
+   rows: 1
+   cols: 5
+   dt: d
+   data: [ -0.2742014648818546, 0.066068422352122569,
+       0.00030511878708484907, -0.00021729749411531548, 0. ]
+reprojection_rms_px: 0.079757184327126543
