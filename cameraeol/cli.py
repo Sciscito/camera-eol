@@ -236,6 +236,19 @@ def _dry_run(args) -> int:
     return 0
 
 
+def cmd_budget(a) -> int:
+    from .budget import run
+    r = run(load_product(a.product), a.trials, Path(a.out))
+    b = r["baseline"]
+    print(f"référence : direction des rayons à {b['ray_arcmin']}′ près (95e centile sur l'image, médiane de {r['trials']} essais), "
+          f"{b['lateral_cm_100m']} cm à 100 m, focale à {b['fx_err_rms_px']} px rms")
+    for s in r["sources"]:
+        print(f"\n{s['name']} ({s['note']})")
+        for row in s["rows"]:
+            print(f"  {str(row['value']):>8s} {s['unit']:<5s} {row['ray_arcmin']:8.2f}′   x{row['ray_arcmin'] / b['ray_arcmin']:5.1f}")
+    return 0
+
+
 def cmd_camimu(a) -> int:
     from .camimu_io import main as camimu_main
     return camimu_main(a)
@@ -332,6 +345,11 @@ def main(argv=None) -> int:
     p.add_argument("--cell", default="config/cells/ur5e-eol.toml")
     p.add_argument("--out", default=None)
     p.set_defaults(fn=cmd_cell)
+
+    p = sub.add_parser("budget", help="budget d'erreur : ce qui limite la précision d'un vrai banc")
+    p.add_argument("--trials", type=int, default=16)
+    p.add_argument("--out", default="runs/budget.json")
+    p.set_defaults(fn=cmd_budget)
 
     p = sub.add_parser("camimu", help="calibration caméra-IMU d'un enregistrement (format EuRoC / ASL)")
     p.add_argument("recording", help="dossier contenant mav0/cam0 et mav0/imu0")

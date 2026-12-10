@@ -53,6 +53,7 @@ GROUPS = [
         ("report", "le tableau de bord HTML"),
         ("realcam", "une vraie webcam, la mire affichée à l'écran, le même code de calibration"),
         ("camimu", "caméra-IMU : rotation, horloge et biais gyro, avec incertitudes et limites (et sa démo simulée)"),
+        ("budget", "le budget d'erreur : bruit des coins, planéité et impression de la mire, nombre de vues, plan"),
         ("dryrun", "la répétition à blanc : vrais pilotes, cellule simulée différente de la CAO"),
         ("codemap", "cette carte"),
         ("cli", "la ligne de commande"),

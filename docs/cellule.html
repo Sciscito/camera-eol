@@ -59,6 +59,10 @@ td:first-child,th:first-child{text-align:left}
 .ok{color:var(--g)}.ko{color:var(--r)}
 .chart svg{width:100%;display:block}
 .speed{margin-top:18px;font:13px var(--mono)}
+.bud h4{margin:16px 0 4px;font:700 14px var(--sans)}.bud h4:first-child{margin-top:0}.bud .n{font:12px var(--mono);color:var(--s);margin-bottom:4px}
+.bud .row{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:5px 0;font:13px var(--mono)}
+.bud .track{height:13px;background:#1a1a1a;position:relative}.bud .fill{height:100%}
+.bud .ref{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--y)}
 .speed .row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0}
 .speed .track{height:14px;background:#1a1a1a;position:relative}
 .speed .fill{height:100%}
@@ -170,8 +174,22 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
   </div>
 </div></section>
 
+<section id="budget"><div class="wrap">
+  <div class="lab">4 · Ce qui limite la précision</div>
+  <h2>Pour calibrer très précisément, il faut savoir ce qui coûte. Chaque source est chiffrée.</h2>
+  <p class="big">Chaque source d'erreur d'un vrai banc est appliquée seule sur une référence propre, puis le solveur de la station recalibre ; <span id="bTrials"></span> essais par réglage. Mesure retenue : ce que voit le filtre de navigation, la direction du rayon derrière chaque pixel, comparée à la vraie (95<sup>e</sup> centile sur l'image, rotation commune retirée car la calibration caméra-IMU l'absorbe).</p>
+  <div class="two tb">
+    <div class="panel"><div class="lab">Erreur de direction en bord d'image · minutes d'arc</div><div id="bud" style="margin-top:10px"></div></div>
+    <div>
+      <div class="panel"><div class="lab">Référence</div><div class="big2" id="bRef" style="margin-top:8px"></div><div class="mono s" style="font-size:12.5px;margin-top:6px" id="bRef2"></div></div>
+      <div class="panel" style="margin-top:14px"><div class="lab">Ce que ça impose au vrai banc</div>
+        <ul style="margin:10px 0 0;padding-left:18px;color:#cfcfc8;font-size:15px" id="bSpec"></ul></div>
+    </div>
+  </div>
+</div></section>
+
 <section id="eeprom"><div class="wrap">
-  <div class="lab">4 · Ce que le module emporte</div>
+  <div class="lab">5 · Ce que le module emporte</div>
   <h2>La calibration voyage dans le module, pas dans un fichier qu'on perd.</h2>
   <p class="big">Le module change de drone, le calculateur est reflashé : la calibration doit vivre dans le module. Elle est écrite dans son EEPROM page par page, relue en entier et comparée octet par octet. À la lecture, une seule vérification ratée et le module est traité comme non calibré, jamais comme « probablement bon ».</p>
   <div class="two tc">
@@ -195,14 +213,14 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 </div></section>
 
 <section id="installer"><div class="wrap">
-  <div class="lab">5 · Installer et lancer</div>
+  <div class="lab">6 · Installer et lancer</div>
   <h2>Six commandes, dans cet ordre.</h2>
   <p class="big">Les lignes du fichier de cellule à remplir sont marquées <span class="mono y">EDIT</span> : adresse du robot, producteur GenTL de la caméra, commandes du contrôleur d'éclairage, bus I2C. Guide complet dans <span class="mono">docs/PRODUCTION.md</span>.</p>
   <div class="steps" id="steps"></div>
 </div></section>
 
 <section id="limites"><div class="wrap">
-  <div class="lab">6 · Ce qui reste à prouver</div>
+  <div class="lab">7 · Ce qui reste à prouver</div>
   <h2>Dit franchement.</h2>
   <ul class="lim">
     <li><b>Aucun essai sur un vrai UR5e ni sur une vraie caméra industrielle.</b> Les pilotes suivent la documentation de ur_rtde et de harvesters, et sont testés contre des faux qui en imitent l'interface. Premier jour sur la vraie cellule : <span class="mono">cell check-plan</span>, puis <span class="mono">commission</span> deux fois pour mesurer la vraie dispersion.</li>
@@ -408,6 +426,28 @@ $("steps").querySelectorAll(".copy").forEach(b => b.addEventListener("click", as
   try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = "Copié"; } catch (e) { b.textContent = "Sélectionner"; }
   setTimeout(() => { b.textContent = "Copier"; }, 1500);
 }));
+
+// ---------------------------------------------------------------- error budget
+const B = C.budget, b0 = B.baseline.ray_arcmin, CAP = 16;
+$("bTrials").textContent = B.trials;
+const fmtVal = (s, v) => s.key === "plan" ? "de face" : s.key === "scale_aniso" ? fr(v * 100, 2) + " %" : s.key === "views" ? v + " vues" : fr(v, 2) + " " + s.unit;
+$("bud").className = "bud";
+const vw = B.sources.find(s => s.key === "views").rows;
+const extra = {views: `médianes ; au 90e centile, ${fr(vw[0].ray_arcmin_p90, 1)}′ avec ${vw[0].value} vues contre ${fr(vw[vw.length - 1].ray_arcmin_p90, 1)}′ avec ${vw[vw.length - 1].value} : moins de vues, plus de modules mal calibrés`};
+$("bud").innerHTML = B.sources.map(s => `<h4>${esc(s.name)}</h4><div class="n">${esc(s.note)}${extra[s.key] ? "<br>" + esc(extra[s.key]) : ""}</div>` + s.rows.map(r => {
+  const v = r.ray_arcmin, w = Math.min(v, CAP) / CAP * 100, col = v > 3 * b0 ? "#ff5a5a" : v > 1.5 * b0 ? "#ff9f43" : "#5be38f";
+  return `<div class="row"><span>${esc(fmtVal(s, r.value))}</span><div class="track"><div class="fill" style="width:${w}%;background:${col}"></div><div class="ref" style="left:${b0 / CAP * 100}%"></div></div>` +
+    `<span style="color:${col}">${v > CAP ? fr(v, 0) + "′ ▸" : fr(v, 2) + "′"} ×${fr(v / b0, 1)}</span></div>`;
+}).join("")).join("") + `<div class="mono s" style="font-size:12px;margin-top:10px">trait jaune : référence. Barres coupées à ${CAP}′.</div>`;
+$("bRef").textContent = fr(b0, 1) + "′";
+$("bRef2").textContent = `soit ${fr(B.baseline.lateral_cm_100m, 1)} cm d'écart latéral à 100 m ; focale à ${fr(B.baseline.fx_err_rms_px, 2)} px rms. Coins à ${fr(B.baseline.noise_px, 2)} px, mire plane, impression exacte, plan de 21 vues.`;
+const bow = B.sources.find(s => s.key === "sag_mm").rows, sc = B.sources.find(s => s.key === "scale_aniso").rows, fz = B.sources.find(s => s.key === "plan").rows[0];
+$("bSpec").innerHTML = [
+  `<b>Mire plane au dixième de millimètre près, idéalement en verre.</b> Voilée de 1 mm (papier collé), l'erreur est multipliée par ${fr(bow[bow.length - 1].ray_arcmin / b0, 0)} ; à 0,05 mm, elle ne bouge pas.`,
+  `<b>Échelle de la mire vérifiée en x et en y.</b> 0,2 % d'écart entre les deux axes multiplie l'erreur par ${fr(sc[sc.length - 1].ray_arcmin / b0, 1)}.`,
+  `<b>Images nettes et bien exposées.</b> L'erreur suit le bruit des coins presque linéairement : c'est pour ça que la station refuse les images floues ou bougées.`,
+  `<b>Jamais de plan « de face ».</b> Les bords de l'image ne sont pas vus, la distorsion y est extrapolée : ${fr(fz.ray_arcmin / 60, 1)}° d'erreur, ${fr(fz.lateral_cm_100m / 100, 1)} m à 100 m.`,
+].map(x => `<li style="margin-bottom:8px">${x}</li>`).join("");
 }
 </script>
 </body>

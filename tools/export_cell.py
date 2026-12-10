@@ -103,7 +103,12 @@ def main() -> None:
     from cameraeol.codemap import GROUPS, module_info
     code = [{"group": title, "files": [{"file": module_info(m)["file"], "lines": module_info(m)["lines"], "role": role}
                                        for m, role in mods]} for title, mods in GROUPS]
-    cell = {"code": code, "commissioning": d["commissioning"], "production": d["production"], "plan": rows, "excitation": exc,
+    bpath = ROOT / "runs" / "budget.json"
+    if not bpath.exists():
+        from cameraeol.budget import run as run_budget
+        run_budget(prod, 16, bpath)
+    budget = json.loads(bpath.read_text(encoding="utf-8"))
+    cell = {"budget": budget, "code": code, "commissioning": d["commissioning"], "production": d["production"], "plan": rows, "excitation": exc,
             "overlay": overlay, "he_views": len(views)}
     js = "window.CELL = " + json.dumps(cell, ensure_ascii=False, separators=(",", ":"), default=float) + ";\n"
     tmp = MEDIA / "cell.js.tmp"
