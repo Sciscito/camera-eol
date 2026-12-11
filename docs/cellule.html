@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sur la vraie ligne · UR5e, mise en service, axe optique, EEPROM</title>
-<meta name="claude:search" content="Page jaune et noire qui montre le passage d'une station de calibration caméra simulée à une vraie cellule robot UR5e : architecture à code unique, mise en service main-œil avec image avant et après, plan robot vérifié, mesure de l'axe optique de chaque module, calibration du magnétomètre avec le piège du champ du robot, image EEPROM et commandes d'installation.">
+<meta name="claude:search" content="Page jaune et noire qui montre le passage d'une station de calibration caméra simulée à une vraie cellule robot UR5e : architecture à code unique, mise en service main-œil avec image avant et après, plan robot vérifié, mesure de l'axe optique de chaque module, calibration du magnétomètre avec le piège du champ du robot, netteté ISO 12233 et consigne de réglage de la mise au point, image EEPROM et commandes d'installation.">
 <style>
 :root{--k:#0a0a0a;--y:#f4ff52;--t:#e8e8e2;--s:#8b8b84;--l:#262626;--g:#5be38f;--r:#ff5a5a;--c:#58c4ff;--mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
@@ -92,7 +92,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 </head>
 <body>
 <div class="bar"><div class="wrap"><span><span class="dot"></span><b class="y">CAMERA-EOL</b></span><span class="s">de la démo à la ligne</span>
-<nav><a href="index.html">Récit</a><a href="station.html">Station en marche</a><a class="on" href="cellule.html">Sur la vraie ligne</a></nav></div></div>
+<nav><a href="index.html">Récit</a><a href="station.html">Station en marche</a><a class="on" href="cellule.html">Sur la vraie ligne</a><a href="demarrer.html">Démarrer en vrai</a></nav></div></div>
 
 <header class="hero"><div class="wrap">
   <div>
@@ -197,8 +197,34 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
   <p class="big" style="font-size:16px;margin-top:22px" id="mTxt"></p>
 </div></section>
 
+<section id="reglage"><div class="wrap">
+  <div class="lab">5 · Régler, pas seulement juger</div>
+  <h2>La station dit de combien tourner l'objectif. Et quand il ne faut surtout pas y toucher.</h2>
+  <p class="big">Un module flou peut avoir trois causes, et une seule se règle. L'objectif mal vissé : la bague le corrige. Le capteur basculé : la bague n'y peut rien, ça vient du collage. L'objectif mou : rien à régler, il faut le changer. Le robot recule le module devant une mire de netteté (carrés inclinés de 5°, la méthode de la norme ISO 12233) en <span id="fN"></span> pas, et la station mesure la netteté (MTF50) dans cinq zones de l'image à chaque pas. Le centre dit où est l'objectif, les coins disent si le capteur penche, le meilleur point dit si la lentille elle-même est bonne.</p>
+  <div class="two ta">
+    <div class="panel">
+      <div class="tog" id="fTog" role="group" aria-label="Module"></div>
+      <div class="chart"><svg id="fChart" viewBox="0 0 640 300" aria-label="Netteté MTF50 de chaque zone selon la distance du module à la mire"></svg></div>
+      <div class="legend" id="fLeg"></div>
+      <p class="mono s" style="font-size:12.5px;margin:8px 0 0">points : mesures de la station · courbes : loi de flou ajustée · trait jaune : limite des coins</p>
+    </div>
+    <div>
+      <div class="panel"><div class="lab">Verdict</div><div class="big2" id="fV" style="margin-top:8px"></div><p id="fAdv" style="margin:10px 0 0;font-size:17px"></p></div>
+      <div class="panel" style="margin-top:14px"><div class="scroll"><table id="fT"></table></div></div>
+      <div class="panel" style="margin-top:14px"><div class="lab">Ce que voit la station · objectif mal vissé, à 18 cm</div><div id="fCrops" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px"></div></div>
+    </div>
+  </div>
+  <div class="two tb" style="margin-top:26px">
+    <div class="panel"><div class="lab">La mesure elle-même, contre un flou connu</div>
+      <div class="chart"><svg id="fVal" viewBox="0 0 640 240" aria-label="MTF mesurée par la station contre la MTF exacte, pour quatre flous connus"></svg></div>
+      <p class="mono s" style="font-size:12.5px;margin:8px 0 0" id="fValCap"></p></div>
+    <div class="panel"><div class="lab">Ce que ça change sur une ligne</div>
+      <ul style="margin:10px 0 0;padding-left:18px;color:#cfcfc8;font-size:15px" id="fWhy"></ul></div>
+  </div>
+</div></section>
+
 <section id="budget"><div class="wrap">
-  <div class="lab">5 · Ce qui limite la précision</div>
+  <div class="lab">6 · Ce qui limite la précision</div>
   <h2>Pour calibrer très précisément, il faut savoir ce qui coûte. Chaque source est chiffrée.</h2>
   <p class="big">Chaque source d'erreur d'un vrai banc est appliquée seule sur une référence propre, puis le solveur de la station recalibre ; <span id="bTrials"></span> essais par réglage. Mesure retenue : ce que voit le filtre de navigation, la direction du rayon derrière chaque pixel, comparée à la vraie (95<sup>e</sup> centile sur l'image, rotation commune retirée car la calibration caméra-IMU l'absorbe).</p>
   <div class="two tb">
@@ -212,7 +238,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 </div></section>
 
 <section id="eeprom"><div class="wrap">
-  <div class="lab">6 · Ce que le module emporte</div>
+  <div class="lab">7 · Ce que le module emporte</div>
   <h2>La calibration voyage dans le module, pas dans un fichier qu'on perd.</h2>
   <p class="big">Le module change de drone, le calculateur est reflashé : la calibration doit vivre dans le module. Elle est écrite dans son EEPROM page par page, relue en entier et comparée octet par octet. À la lecture, une seule vérification ratée et le module est traité comme non calibré, jamais comme « probablement bon ».</p>
   <div class="two tc">
@@ -237,14 +263,14 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 </div></section>
 
 <section id="installer"><div class="wrap">
-  <div class="lab">7 · Installer et lancer</div>
+  <div class="lab">8 · Installer et lancer</div>
   <h2>Six commandes, dans cet ordre.</h2>
   <p class="big">Les lignes du fichier de cellule à remplir sont marquées <span class="mono y">EDIT</span> : adresse du robot, producteur GenTL de la caméra, commandes du contrôleur d'éclairage, bus I2C. Guide complet dans <span class="mono">docs/PRODUCTION.md</span>.</p>
   <div class="steps" id="steps"></div>
 </div></section>
 
 <section id="limites"><div class="wrap">
-  <div class="lab">8 · Ce qui reste à prouver</div>
+  <div class="lab">9 · Ce qui reste à prouver</div>
   <h2>Dit franchement.</h2>
   <ul class="lim">
     <li><b>Aucun essai sur un vrai UR5e ni sur une vraie caméra industrielle.</b> Les pilotes suivent la documentation de ur_rtde et de harvesters, et sont testés contre des faux qui en imitent l'interface. Premier jour sur la vraie cellule : <span class="mono">cell check-plan</span>, puis <span class="mono">commission</span> deux fois pour mesurer la vraie dispersion.</li>
@@ -257,11 +283,12 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
   </ul>
 </div></section>
 
-<div class="end"><div class="wrap"><h2>Voir un module passer en station, image par image.</h2><a class="btn" href="station.html">▶ Station en marche</a></div></div>
+<div class="end"><div class="wrap"><h2>Voir un module passer en station, image par image. Ou ce qu'il faut pour le faire en vrai.</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="station.html">▶ Station en marche</a><a class="btn" href="demarrer.html">Démarrer en vrai →</a></div></div></div>
 <footer><div class="wrap">Tous les chiffres viennent de <span class="y">python -m cameraeol cell dry-run</span> et de <span class="y">tools/export_cell.py</span>. Tests : <span class="y">python tests/run_tests.py cell camimu</span>. UR5e : modèle MuJoCo Menagerie (BSD-3).</div></footer>
 
 <script src="media/cell.js"></script>
 <script src="media/mag.js"></script>
+<script src="media/focus.js"></script>
 <script>
 {
 const C = window.CELL;
@@ -310,6 +337,74 @@ const cm = C.commissioning, P = C.production, ov = C.overlay;
       <tr><td>fer doux, rapport des axes</td><td>${fr(md.anisotropy_true, 3)}</td><td class="y">${fr(md.anisotropy, 3)}</td><td></td></tr>
       <tr><td>couverture de la sphère</td><td class="s">vues : ${fr(M.coverage.views_only, 3)}</td><td class="y">${fr(M.coverage.with_wrist_turns, 3)}</td><td class="s">≥ ${fr(M.limits.coverage_min, 2)}</td></tr>`;
     $("mTxt").innerHTML = `Quatre cas, quatre verdicts justes. Le module bien traité passe avec ${fr(h.calibrated, 2)}° de cap. Le même module calibré sans retirer la bride (${fr(fl.norm_ut, 1)} µT, hypothèse : un aimant de ${fr(fl.moment_am2, 2)} A·m² à ${fr(fl.distance_m * 100, 0)} cm) perd ${fr(h.on_robot_no_flange_comp, 1)}° dès qu'il quitte la cellule : rejeté. Avec les 21 vues caméra seules, le résidu est minuscule mais la calibration est fausse : la station voit que la sphère n'est pas couverte (${fr(M.coverage.views_only, 3)} pour ${fr(M.limits.coverage_min, 2)} exigés) et refuse de l'écrire. Un module avec une vis aimantée près du capteur est rejeté pour son seul fer dur. Hypothèses dites : champ du site (${fr(F, 0)} µT, inclinaison ${fr(M.site.inclination_deg, 0)}°), bruit du capteur, champ de la bride. <span class="mono y">python -m cameraeol mag</span>`;
+  }
+}
+
+// ---------------------------------------------------------------- focus and sharpness
+{
+  const F = window.FOCUS;
+  if (F) {
+    const ZC = {"centre": "#f4ff52", "haut-gauche": "#58c4ff", "haut-droite": "#5be38f", "bas-gauche": "#ffb0b0", "bas-droite": "#c9a0ff"};
+    const VD = {PASS: ["CONFORME", "#5be38f"], ADJUST: ["À RÉGLER", "#f4ff52"], FAIL: ["REJETÉ", "#ff5a5a"], RETEST: ["À REPRENDRE", "#8b8b84"]};
+    const views = [];
+    for (const [k, m] of Object.entries(F.modules)) { views.push([k, m.label, m]); if (m.after) views.push([k + "-a", "… après réglage", m.after]); }
+    $("fN").textContent = F.distances_mm.length;
+    const svg = $("fChart"), W = 640, H = 300, L = 46, R = 12, T = 14, B = 34;
+    const X = d => L + (d - 80) / 200 * (W - L - R), Y = v => T + (0.42 - v) / 0.42 * (H - T - B);
+    $("fLeg").innerHTML = Object.entries(ZC).map(([z, c]) => `<span style="color:${c}">${z}</span>`).join("");
+    const show = (key) => {
+      const [, label, m] = views.find(v => v[0] === key);
+      let g = "";
+      for (let v = 0; v <= 0.4001; v += 0.1) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d1d1d"/><text x="${L - 8}" y="${Y(v) + 4}" fill="#8b8b84" font-size="11" text-anchor="end" font-family="Consolas,monospace">${fr(v, 1)}</text>`;
+      for (const d of [100, 150, 200, 250]) g += `<text x="${X(d)}" y="${H - 12}" fill="#8b8b84" font-size="11" text-anchor="middle" font-family="Consolas,monospace">${d} mm</text>`;
+      const lim = F.limits.mtf50_corner_min;
+      g += `<line x1="${L}" x2="${W - R}" y1="${Y(lim)}" y2="${Y(lim)}" stroke="#f4ff52" stroke-dasharray="5 4" opacity=".7"/>`;
+      for (const [z, c] of Object.entries(ZC)) {
+        const zz = m.zones[z];
+        if (zz.fit) g += `<polyline fill="none" stroke="${c}" stroke-width="1.6" opacity=".85" points="${zz.fit.map(p => X(p.d).toFixed(1) + "," + Y(p.mtf50).toFixed(1)).join(" ")}"/>`;
+        g += zz.points.map(p => `<circle cx="${X(p.d).toFixed(1)}" cy="${Y(p.mtf50).toFixed(1)}" r="3.6" fill="${c}"/>`).join("");
+      }
+      g += `<text x="${L + 4}" y="${T + 10}" fill="#8b8b84" font-size="11" font-family="Consolas,monospace">MTF50, cycles/pixel</text>`;
+      svg.innerHTML = g;
+      const [vt, vc] = VD[m.verdict];
+      $("fV").innerHTML = `<span style="color:${vc}">${vt}</span>`;
+      $("fAdv").textContent = m.advice;
+      const zc = m.zones.centre.summary, cornersAfter = Object.entries(m.zones).filter(([z]) => z !== "centre").map(([, v]) => v.summary ? v.summary.mtf50_after : 0);
+      $("fT").innerHTML = `<tr><th></th><th>vrai</th><th>mesuré</th></tr>
+        <tr><td>objectif trop loin du capteur</td><td>${fr(m.offset_um.true, 1)} µm</td><td class="y">${fr(m.offset_um.measured, 1)} µm</td></tr>
+        <tr><td>capteur basculé (gauche-droite)</td><td>${fr(m.tilt_deg.true[0], 2)}°</td><td class="y">${fr(m.tilt_deg.measured[0], 2)}°</td></tr>
+        <tr><td>capteur basculé (haut-bas)</td><td>${fr(m.tilt_deg.true[1], 2)}°</td><td class="y">${fr(m.tilt_deg.measured[1], 2)}°</td></tr>
+        <tr><td>netteté au centre, à ${F.lens.focus_distance_m} m</td><td></td><td class="y">${zc ? fr(zc.mtf50_now, 2) : "–"}</td></tr>
+        <tr><td>pire coin, une fois l'objectif réglé</td><td></td><td class="y">${fr(Math.min(...cornersAfter), 2)}</td></tr>
+        <tr><td>meilleure netteté de la lentille</td><td></td><td class="y">${zc ? fr(zc.mtf50_best, 2) : "–"}</td></tr>` +
+        (m.turned_deg !== undefined ? `<tr><td>l'opérateur a tourné de</td><td></td><td>${fr(m.turned_deg, 1)}°</td></tr>` : "");
+      document.querySelectorAll("#fTog button").forEach(b => { b.classList.toggle("on", b.dataset.k === key); b.setAttribute("aria-pressed", b.dataset.k === key); });
+    };
+    $("fTog").innerHTML = views.map(([k, l]) => `<button data-k="${k}">${esc(l)}</button>`).join("");
+    document.querySelectorAll("#fTog button").forEach(b => b.onclick = () => show(b.dataset.k));
+    show("defocalise");
+    $("fCrops").innerHTML = Object.entries(F.sample_crops).map(([z, u]) => `<figure style="margin:0"><img src="${u}" alt="zone ${z}" style="width:100%;image-rendering:pixelated;border:1px solid #333"><figcaption class="mono s" style="font-size:10.5px;margin-top:3px">${z}</figcaption></figure>`).join("");
+
+    const vs = $("fVal"), VW = 640, VH = 240, VL = 40, VR = 12, VT = 12, VB = 30;
+    const vx = f => VL + f / 0.6 * (VW - VL - VR), vy = v => VT + (1.05 - v) / 1.05 * (VH - VT - VB);
+    let g = "";
+    for (let v = 0; v <= 1.0001; v += 0.25) g += `<line x1="${VL}" x2="${VW - VR}" y1="${vy(v)}" y2="${vy(v)}" stroke="#1d1d1d"/><text x="${VL - 6}" y="${vy(v) + 4}" fill="#8b8b84" font-size="11" text-anchor="end" font-family="Consolas,monospace">${fr(v, 2)}</text>`;
+    for (const f of [0, 0.1, 0.2, 0.3, 0.4, 0.5]) g += `<text x="${vx(f)}" y="${VH - 10}" fill="#8b8b84" font-size="11" text-anchor="middle" font-family="Consolas,monospace">${fr(f, 1)}</text>`;
+    g += `<line x1="${VL}" x2="${VW - VR}" y1="${vy(0.5)}" y2="${vy(0.5)}" stroke="#333" stroke-dasharray="3 3"/>`;
+    for (const c of F.esfr.cases) {
+      g += `<polyline fill="none" stroke="#f4ff52" stroke-width="1.4" stroke-dasharray="5 4" points="${c.freq.map((f, i) => vx(f).toFixed(1) + "," + vy(c.mtf_true[i]).toFixed(1)).join(" ")}"/>`;
+      g += c.freq.map((f, i) => i % 2 ? "" : `<circle cx="${vx(f).toFixed(1)}" cy="${vy(Math.min(c.mtf_measured[i], 1.05)).toFixed(1)}" r="2.6" fill="#5be38f"/>`).join("");
+    }
+    vs.innerHTML = g;
+    $("fValCap").textContent = `Bords inclinés de 5°, flous connus (σ = ${F.esfr.cases.map(c => fr(c.sigma_px, 1)).join(", ")} px), intégrés sur le pixel, avec bruit. Pointillé : MTF exacte. Points : MTF mesurée par la station. MTF50 à ${fr(F.esfr.max_error_pct, 1)} % près au pire. Fréquence en cycles par pixel.`;
+    const md = F.modules.defocalise;
+    $("fWhy").innerHTML = [
+      `<b>Un module récupéré au lieu d'un rebut.</b> L'objectif mal vissé de ${fr(md.offset_um.true, 0)} µm est retrouvé à ${fr(Math.abs(md.offset_um.measured - md.offset_um.true), 1)} µm près ; consigne : ${esc(md.advice.split(",")[0].split(" (")[0].toLowerCase())}. Après réglage : ${VD[md.after.verdict][0].toLowerCase()}.`,
+      `<b>Pas de réglage inutile.</b> Le capteur basculé et l'objectif mou sont rejetés avec leur cause : tourner la bague n'aurait rien corrigé.`,
+      `<b>Le vocabulaire du fournisseur.</b> MTF50 en cycles par pixel, méthode du bord incliné de la norme : la même mesure qu'un banc d'optique, à corréler une fois avec l'outil du marché (essai E13).`,
+      `<b>Ce que coûte le balayage.</b> ${F.distances_mm.length} arrêts du robot en plus, seulement pour les modules dont l'objectif n'est pas encore collé.`,
+      `<b>Hypothèses dites.</b> Lentille mince à plan image plat (un vrai grand angle ajoute courbure de champ et astigmatisme, mesurés une fois sur le module de référence), ouverture f/${fr(F.lens.f_number, 1)} et pas M12 × ${fr(F.lens.thread_pitch_mm, 1)} lus sur les fiches techniques, mise au point voulue à ${F.lens.focus_distance_m} m. <span class="mono y">python -m cameraeol focus</span>`,
+    ].map(t => `<li style="margin:0 0 10px">${t}</li>`).join("");
   }
 }
 

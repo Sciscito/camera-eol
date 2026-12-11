@@ -249,6 +249,11 @@ def cmd_budget(a) -> int:
     return 0
 
 
+def cmd_focus(a) -> int:
+    from .focusdemo import main as focus_main
+    return focus_main(["--out", a.out] + (["--web", a.web] if a.web else []))
+
+
 def cmd_mag(a) -> int:
     from .magcal import main as mag_main
     return mag_main(["--out", a.out] + (["--web", a.web] if a.web else []))
@@ -366,6 +371,10 @@ def main(argv=None) -> int:
     p.add_argument("--out", default="runs/mag.json")
     p.add_argument("--web", default=None, help="écrit aussi les données de la page cellule (docs/media/mag.js)")
     p.set_defaults(fn=cmd_mag)
+    p = sub.add_parser("focus", help="netteté ISO 12233 et réglage de la mise au point : de combien tourner l'objectif")
+    p.add_argument("--out", default="runs/focus.json")
+    p.add_argument("--web", default=None, help="écrit aussi les données de la page cellule (docs/media/focus.js)")
+    p.set_defaults(fn=cmd_focus)
 
     a = ap.parse_args(argv)
     if not a.cmd:

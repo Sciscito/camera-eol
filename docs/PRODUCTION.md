@@ -1,6 +1,6 @@
 # Mettre la station sur une vraie ligne
 
-Ce document dit ce qu'il faut acheter, installer, mesurer et vérifier pour faire tourner la station sur une vraie cellule robot, avec un vrai module caméra. Tout le code cité existe et est testé contre des faux matériels. Il n'a pas encore tourné sur un vrai UR5e : c'est la première chose à faire, et la répétition à blanc (`cell dry-run`) dit ce qu'on doit s'attendre à voir.
+Ce document dit ce qu'il faut acheter (prix et sources : `docs/demarrer.html`), installer, mesurer et vérifier pour faire tourner la station sur une vraie cellule robot, avec un vrai module caméra. Tout le code cité existe et est testé contre des faux matériels. Il n'a pas encore tourné sur un vrai UR5e : c'est la première chose à faire, et la répétition à blanc (`cell dry-run`) dit ce qu'on doit s'attendre à voir.
 
 ## 1. La cellule
 
@@ -120,6 +120,29 @@ Résultats de la démonstration :
 Fer dur du module retrouvé à 0,051 µT, montage à 0,044°. Champ de la bride : 10,0 µT, retrouvé à la mise en service. Un module avec une vis aimantée près du capteur est rejeté pour son seul fer dur.
 
 À mesurer sur la vraie cellule, au lieu des hypothèses : le champ local (norme et inclinaison, avec une sonde de référence), le bruit du capteur, le champ de la bride. Le champ des moteurs de la base et du coude change avec la configuration du bras et n'est pas modélisé : garder le module loin d'eux, ou prévoir une rallonge amagnétique entre la bride et le nid. La séquence de poignet doit encore passer par `cell check-plan`.
+
+## 7 ter. Netteté et réglage de la mise au point
+
+Pour les modules dont l'objectif n'est pas encore collé (ou tenu par un contre-écrou), la station dit de combien le tourner. `python -m cameraeol focus` rejoue la preuve.
+
+| Étape | Ce qui se passe |
+|---|---|
+| Mire | Carrés sombres inclinés de 5° (méthode du bord incliné, ISO 12233), placés devant le centre et les quatre coins de l'image |
+| Balayage | Le robot place le module à 7 distances, de 90 à 260 mm |
+| Mesure | MTF50 de chaque zone par e-SFR : position du bord ligne à ligne, fonction de bord suréchantillonnée ×4, dérivée, fenêtre, transformée de Fourier. Quatre bords par zone, médiane |
+| Diagnostic | Lentille mince : le flou est linéaire en 1/(d − f). La loi de flou de l'objectif (ouverture, taille du pixel) donne pour chaque zone la distance de meilleure netteté, donc la position de l'objectif. Un pas en désaccord avec les autres est écarté, jamais plus d'un |
+| Décision | Centre : erreur de mise au point, convertie en degrés de rotation sur le filetage M12 × 0,5. Coins : basculement du plan image, que la bague ne corrige pas. Meilleur point : qualité de la lentille elle-même |
+
+| Cas | Retrouvé (vrai) | Verdict |
+|---|---|---|
+| Bon module | 2,7 µm (2,0) | CONFORME, rien à régler |
+| Objectif vissé trop loin | 23,8 µm (24,0) | À RÉGLER : visser de 17°, puis CONFORME après réglage |
+| Capteur basculé | 0,89° (0,90) | REJETÉ : basculement, non réglable par la bague |
+| Objectif mou | | REJETÉ : même au meilleur point, sous la limite |
+
+Contrôle de la mesure elle-même : bords inclinés avec un flou gaussien connu, intégrés sur le pixel, bruités. MTF50 à 3,6 % près au pire.
+
+Hypothèses : lentille mince à plan image plat hors basculement (un vrai grand angle ajoute courbure de champ et astigmatisme, à mesurer une fois sur le module de référence et à retrancher), ouverture f/2 et pas de filetage lus sur les fiches techniques, mise au point voulue à 20 m. Les limites (MTF50 ≥ 0,25 au centre, ≥ 0,20 dans les coins, tolérance de 5 µm) sont plausibles, pas tirées d'un cahier des charges. À corréler une fois avec un outil du marché sur les mêmes modules (essai E13 de `docs/demarrer.html`).
 
 ## 8. Adapter à un autre module
 

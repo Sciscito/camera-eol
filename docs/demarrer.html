@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démarrer en vrai · matériel chiffré, paliers, plan d'essais</title>
+<meta name="claude:search" content="Page jaune et noire qui dit comment passer de la station de calibration caméra simulée à un vrai banc : trois paliers (banc de table, cellule pilote UR5e, ligne), nomenclature chiffrée avec prix relevés chez des revendeurs et sources, plan d'essais réel avec commandes et critères d'acceptation, questions à poser avant d'acheter, risques et parades.">
+<style>
+
+:root{--k:#0a0a0a;--y:#f4ff52;--t:#e8e8e2;--s:#8b8b84;--l:#262626;--g:#5be38f;--r:#ff5a5a;--c:#58c4ff;--mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--k);color:var(--t);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}img{max-width:100%;display:block}
+.mono{font-family:var(--mono)}.y{color:var(--y)}.s{color:var(--s)}.g{color:var(--g)}.r{color:var(--r)}.c{color:var(--c)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.bar{position:sticky;top:0;z-index:5;background:#0a0a0aee;backdrop-filter:blur(6px);border-bottom:1px solid var(--l)}
+.bar .wrap{display:flex;align-items:center;gap:22px;height:48px;font:12px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.bar .dot{width:10px;height:10px;background:var(--y);display:inline-block;margin-right:9px;vertical-align:-1px}
+.bar nav{margin-left:auto;display:flex;gap:18px}.bar nav a{text-decoration:none;color:var(--s)}.bar nav a:hover,.bar nav a.on{color:var(--y)}
+.hero{background:var(--y);color:var(--k)}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;padding-top:56px;padding-bottom:50px;align-items:center}
+.kick{font:12px var(--mono);letter-spacing:.09em;text-transform:uppercase}
+h1{font:800 clamp(38px,5vw,64px)/1.0 var(--sans);letter-spacing:-.025em;margin:16px 0 0}
+.lead{font-size:clamp(17px,1.5vw,19px);margin:20px 0 0;max-width:560px}
+.nums{display:grid;grid-template-columns:repeat(3,auto);gap:26px;margin-top:30px;justify-content:start}
+.nums div{font:700 clamp(26px,3vw,40px)/1 var(--mono)}.nums small{display:block;font:13px/1.3 var(--sans);margin-top:7px;max-width:170px}
+.arch{background:var(--k);padding:14px;color:var(--t)}
+.arch svg{width:100%;height:auto;display:block}
+.arch .hint{font:12px var(--mono);color:var(--y);padding:6px 2px 0}
+.files{margin-top:10px;font:12.5px var(--mono);min-height:120px}
+.files div{display:grid;grid-template-columns:minmax(0,13em) 3.5em minmax(0,1fr);gap:10px;padding:3px 0;border-bottom:1px solid #1c1c1c}
+.files b{color:var(--y);font-weight:400}.files i{font-style:normal;color:var(--s);text-align:right}
+section{padding:80px 0;border-bottom:1px solid var(--l)}
+h2{font:800 clamp(28px,3.3vw,42px)/1.08 var(--sans);letter-spacing:-.02em;margin:10px 0 16px;max-width:920px}
+.lab{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--y)}
+p.big{font-size:18.5px;max-width:840px;color:#cfcfc8}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:26px;margin-top:34px;align-items:start}
+.two.ta{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.two.tb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two.tc{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.panel{border:1px solid var(--l);background:#101010;padding:18px}
+.tog{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tog button{font:13px var(--mono);background:#151515;color:var(--t);border:1px solid #333;padding:9px 12px;min-height:40px;cursor:pointer}
+.tog button.on{background:var(--y);color:var(--k);border-color:var(--y)}
+.tog button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.view{position:relative}
+.view canvas{width:100%;height:auto;display:block;background:#000;cursor:crosshair}
+.loupe{position:absolute;right:10px;top:10px;width:30%;aspect-ratio:1;border:2px solid var(--y);background:#000}
+.loupe.left{right:auto;left:10px}
+.loupe canvas{width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font:12.5px var(--mono);margin-top:10px;color:var(--s)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:currentColor}
+.big2{font:700 clamp(30px,3.4vw,44px)/1 var(--mono)}
+table{border-collapse:collapse;width:100%;font:13px var(--mono)}
+td,th{padding:6px 7px;border-bottom:1px solid var(--l);text-align:right;white-space:nowrap}th{color:var(--s);font-weight:400}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.files2 td{white-space:normal}.files2 td:first-child{white-space:nowrap;padding-right:14px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:10px;border-bottom:1px solid #333}
+.bars div{flex:1;background:var(--g);min-height:2px;position:relative}
+.bars div:hover{background:var(--y)}
+.ok{color:var(--g)}.ko{color:var(--r)}
+.chart svg{width:100%;display:block}
+.speed{margin-top:18px;font:13px var(--mono)}
+.bud h4{margin:16px 0 4px;font:700 14px var(--sans)}.bud h4:first-child{margin-top:0}.bud .n{font:12px var(--mono);color:var(--s);margin-bottom:4px}
+.bud .row{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:5px 0;font:13px var(--mono)}
+.bud .track{height:13px;background:#1a1a1a;position:relative}.bud .fill{height:100%}
+.bud .ref{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--y)}
+.speed .row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0}
+.speed .track{height:14px;background:#1a1a1a;position:relative}
+.speed .fill{height:100%}
+.speed .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--y)}
+.hex{font:14px/1.9 var(--mono);display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:8px}
+.hex span{padding:0 2px}
+.f0{background:#3a3a10;color:var(--y)}.f1{background:#16303d;color:var(--c)}.f2{background:#1d3a26;color:var(--g)}.f3{background:#3d1d1d;color:#ffb0b0}.f4{background:#2b2b2b;color:#ddd}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;font:12.5px var(--mono);margin-top:14px}
+.keys span{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px}
+.steps{counter-reset:s;display:grid;gap:12px;margin-top:28px}
+.step{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:14px;align-items:start;border:1px solid var(--l);background:#101010;padding:14px 16px}
+.step:before{counter-increment:s;content:counter(s);font:700 26px/1 var(--mono);color:var(--y)}
+.step code{display:block;font:13.5px var(--mono);color:var(--y);margin-top:6px;overflow-wrap:anywhere}
+.step p{margin:2px 0 0;color:#cfcfc8;font-size:15px}
+.copy{font:12px var(--mono);background:#1a1a1a;color:var(--t);border:1px solid #333;padding:8px 10px;cursor:pointer;min-height:36px}
+.copy:hover{border-color:var(--y)}
+ul.lim{columns:2;column-gap:40px;margin-top:24px;padding-left:18px}
+ul.lim li{break-inside:avoid;margin:0 0 12px;color:#cfcfc8}ul.lim b{color:var(--t)}
+.end{background:var(--y);color:var(--k)}
+.end .wrap{padding-top:56px;padding-bottom:56px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.end h2{margin:0;max-width:640px}
+.btn{display:inline-block;text-decoration:none;font:700 14px var(--mono);padding:13px 18px;border:2px solid var(--k);background:var(--k);color:var(--y)}
+footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
+@media(max-width:900px){.hero .wrap,.two,.two.ta,.two.tb,.two.tc{grid-template-columns:minmax(0,1fr)}.bar nav a:not(.on){display:none}.bar .wrap>span.s{display:none}.wrap{padding:0 18px}section{padding:56px 0}.nums{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.nums div{font-size:24px}.nums small{font-size:12px}ul.lim{columns:1}.step{grid-template-columns:2.2em minmax(0,1fr)}.step .copy{grid-column:2;justify-self:start}.files div{grid-template-columns:minmax(0,1fr) 3em}.files div span{grid-column:1/3;color:var(--s)}.keys{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.pal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.pal .panel{display:flex;flex-direction:column;gap:10px}
+.pal h3{margin:0;font:800 22px/1.15 var(--sans)}
+.pal .cost{font:700 30px/1 var(--mono);color:var(--y)}
+.pal ul{margin:0;padding-left:18px;color:#cfcfc8;font-size:15px}.pal li{margin:3px 0}
+.pal .gate{border-top:1px solid var(--l);padding-top:10px;font-size:14px;color:#cfcfc8}
+.pal .gate b{color:var(--g);font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:3px}
+.bom td,.bom th{text-align:left;white-space:normal;vertical-align:top}.bom td{padding:9px 10px}.bom td.n{white-space:nowrap}
+.bom td:nth-child(2){min-width:16em}.bom a{color:var(--c)}
+.bom tr.off{opacity:.25}
+.bom .pill{display:inline-block;font:11px var(--mono);border:1px solid #444;padding:1px 6px;margin-right:4px;color:var(--s)}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.tot div{border:1px solid var(--l);background:#101010;padding:12px 14px;font:13px var(--mono);color:var(--s)}
+.tot b{display:block;font:700 24px/1.1 var(--mono);color:var(--y);margin-top:6px}
+.trials{display:grid;gap:10px;margin-top:28px}
+details.tr{border:1px solid var(--l);background:#101010}
+details.tr summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px}
+details.tr summary::-webkit-details-marker{display:none}
+details.tr summary .id{font:700 20px var(--mono);color:var(--y)}
+details.tr summary .t{font:700 16px/1.3 var(--sans)}
+details.tr summary .t small{display:block;font:12.5px var(--mono);color:var(--s);font-weight:400;margin-top:3px}
+details.tr summary .p{font:11px var(--mono);border:1px solid #444;padding:2px 7px;color:var(--s);white-space:nowrap}
+details.tr[open] summary{border-bottom:1px solid var(--l)}
+details.tr .body{padding:14px 16px 16px 5.5em;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;font-size:14.5px;color:#cfcfc8}
+details.tr .body h4{margin:0 0 5px;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--y)}
+details.tr .body code{font:13px var(--mono);color:var(--y);overflow-wrap:anywhere}
+details.tr .body .ok{color:var(--g)}
+.asks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}
+.asks div{border-left:3px solid var(--y);background:#101010;padding:12px 16px;font-size:15px;color:#cfcfc8}
+.asks b{color:var(--t);display:block;margin-bottom:3px}
+.note{font:12.5px var(--mono);color:var(--s);margin-top:12px;max-width:900px}
+@media(max-width:900px){.pal,.tot,.asks{grid-template-columns:minmax(0,1fr)}#bom tr:first-child{display:none}#bom tr{display:grid;grid-template-columns:2.4em minmax(0,1fr);border-bottom:1px solid var(--l);padding:8px 0}#bom td{border:0;padding:2px 4px;min-width:0}#bom td:nth-child(3),#bom td:nth-child(4){grid-column:2}details.tr .body{grid-template-columns:minmax(0,1fr);padding-left:16px}details.tr summary{grid-template-columns:3em minmax(0,1fr)}details.tr summary .p{grid-column:2;justify-self:start}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><span><span class="dot"></span><b class="y">CAMERA-EOL</b></span><span class="s">de la démo à la ligne</span>
+<nav><a href="index.html">Récit</a><a href="station.html">Station en marche</a><a href="cellule.html">Sur la vraie ligne</a><a class="on" href="demarrer.html">Démarrer en vrai</a></nav></div></div>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="kick">Matériel chiffré · paliers · plan d'essais</div>
+    <h1>Lundi, on peut commencer pour le prix d'une caméra.</h1>
+    <p class="lead">Le code existe et il est testé. Ce qui reste, c'est le réel. Cette page dit quoi acheter, combien ça coûte chez des revendeurs, dans quel ordre, et quel essai dit à chaque étape si on peut passer à la suivante. Chaque palier prouve quelque chose avant qu'on dépense pour le suivant.</p>
+    <div class="nums">
+      <div id="hN0">55 $<small>palier 0 : caméra d'essai au format du module, mire imprimée</small></div>
+      <div id="hN1">≈ 21 k€<small>palier 1 : cellule pilote, UR5e d'occasion, hors mécanique sur devis</small></div>
+      <div>14<small>essais, chacun avec sa commande et son critère d'acceptation</small></div>
+    </div>
+  </div>
+  <div class="arch">
+    <svg viewBox="0 0 600 330" role="img" aria-label="Les trois paliers : banc de table, cellule pilote, ligne">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f4ff52"/></marker></defs>
+      <g font-family="Consolas,monospace" font-size="13" fill="#e8e8e2">
+        <rect x="14" y="40" width="170" height="250" fill="#101010" stroke="#f4ff52"/>
+        <text x="28" y="68" fill="#f4ff52" font-size="15" font-weight="700">PALIER 0</text>
+        <text x="28" y="90">banc de table</text>
+        <text x="28" y="122" fill="#8b8b84">caméra 1280×800</text><text x="28" y="140" fill="#8b8b84">mire A3 imprimée</text><text x="28" y="158" fill="#8b8b84">mire tenue à la main</text>
+        <text x="28" y="200" fill="#5be38f">prouve :</text><text x="28" y="218">le calcul et le</text><text x="28" y="236">verdict sur de</text><text x="28" y="254">vraies images</text>
+        <rect x="215" y="40" width="170" height="250" fill="#101010" stroke="#f4ff52"/>
+        <text x="229" y="68" fill="#f4ff52" font-size="15" font-weight="700">PALIER 1</text>
+        <text x="229" y="90">cellule pilote</text>
+        <text x="229" y="122" fill="#8b8b84">UR5e, nid, pied</text><text x="229" y="140" fill="#8b8b84">éclairage piloté</text><text x="229" y="158" fill="#8b8b84">EEPROM par I2C</text>
+        <text x="229" y="200" fill="#5be38f">prouve :</text><text x="229" y="218">Cg ≥ 1,33 et un</text><text x="229" y="236">lot pilote trié</text><text x="229" y="254">sans erreur</text>
+        <rect x="416" y="40" width="170" height="250" fill="#101010" stroke="#f4ff52"/>
+        <text x="430" y="68" fill="#f4ff52" font-size="15" font-weight="700">PALIER 2</text>
+        <text x="430" y="90">ligne</text>
+        <text x="430" y="122" fill="#8b8b84">magnétomètre réf.</text><text x="430" y="140" fill="#8b8b84">corrélation MTF</text><text x="430" y="158" fill="#8b8b84">base de données</text>
+        <text x="430" y="200" fill="#5be38f">prouve :</text><text x="430" y="218">la calibration</text><text x="430" y="236">tient en vol</text><text x="430" y="254">et en volume</text>
+        <line x1="186" y1="165" x2="212" y2="165" stroke="#f4ff52" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="387" y1="165" x2="413" y2="165" stroke="#f4ff52" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="14" y="318" fill="#8b8b84" font-size="12">On ne passe au palier suivant que si l'essai de sortie est vert.</text>
+      </g>
+    </svg>
+  </div>
+</div></header>
+
+<section id="paliers"><div class="wrap">
+  <div class="lab">1 · Trois paliers</div>
+  <h2>Ne pas acheter un robot pour découvrir que la mire est voilée.</h2>
+  <p class="big">Chaque palier lève un risque précis, avec le moins d'argent possible. Le même code tourne aux trois : seuls les pilotes changent (main, robot, ligne).</p>
+  <div class="pal">
+    <div class="panel">
+      <div class="lab">Palier 0 · cette semaine</div>
+      <h3>Banc de table</h3>
+      <div class="cost">55 $</div>
+      <ul><li>Caméra USB OV9281 : 1280 × 800, monochrome, obturation globale, le format du module simulé</li><li>Mire ChArUco A3 sortie par <code class="y">cameraeol board</code>, collée sur une plaque plane</li><li>Le PC existant</li><li>Ou directement un vrai module de production, s'il en existe un de rebut</li></ul>
+      <div class="gate"><b>Sortie : essais E1 à E4</b>La station calibre une vraie caméra, la juge, et retrouve la même focale à 10 reprises. On sait alors que le calcul tient hors simulation.</div>
+    </div>
+    <div class="panel">
+      <div class="lab">Palier 1 · cellule pilote</div>
+      <h3>Un UR5e, un nid, une mire</h3>
+      <div class="cost">≈ 21 k€</div>
+      <ul><li>UR5e d'occasion (ou neuf, ≈ 30 k€)</li><li>Panneau lumineux uniforme et son contrôleur</li><li>Adaptateur USB-I2C pour l'EEPROM</li><li>Nid usiné, pied de mire, mire rigide de production : sur devis</li></ul>
+      <div class="gate"><b>Sortie : essais E5 à E11</b>Plan vérifié, robot mis en service deux fois, Cg et Cgk ≥ 1,33 sur 25 passages, lot pilote trié sans rejeter un seul bon module.</div>
+    </div>
+    <div class="panel">
+      <div class="lab">Palier 2 · ligne</div>
+      <h3>Ce qui fait passer à l'échelle</h3>
+      <div class="cost">≈ 6 k€</div>
+      <ul><li>Magnétomètre de référence (fluxgate) pour mesurer le champ du site et de la bride</li><li>Charte et logiciel MTF du marché, une fois, pour corréler notre mesure ISO 12233</li><li>Base de données de production (logiciel, pas de matériel)</li></ul>
+      <div class="gate"><b>Sortie : essais E12 à E14</b>Magnétomètre calibré sur le vrai champ, netteté corrélée à l'outil de référence, calibration confirmée en vol.</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="materiel"><div class="wrap">
+  <div class="lab">2 · Nomenclature chiffrée</div>
+  <h2>Ce qu'il faut acheter, avec le prix affiché et la page d'où il vient.</h2>
+  <p class="big">Prix hors taxes, tels qu'affichés par des revendeurs, relevés le 11 décembre 2026. Un distributeur fait un devis, souvent plus bas. Ce qui n'a pas de prix public est marqué « devis » : rien n'est estimé à la place.</p>
+  <div class="tog" role="group" aria-label="Palier affiché" style="margin-top:24px">
+    <button data-p="all" class="on" aria-pressed="true">Tout</button><button data-p="0" aria-pressed="false">Palier 0</button><button data-p="1" aria-pressed="false">Palier 1</button><button data-p="2" aria-pressed="false">Palier 2</button>
+    <span style="flex:1"></span>
+    <button id="robNew" aria-pressed="false">UR5e neuf au lieu d'occasion</button>
+    <button id="copyBom" class="copy">Copier la liste</button>
+  </div>
+  <div class="panel scroll"><table class="bom" id="bom"></table></div>
+  <div class="tot" id="tot"></div>
+  <p class="note" id="fx"></p>
+</div></section>
+
+<section id="essais"><div class="wrap">
+  <div class="lab">3 · Plan d'essais réel</div>
+  <h2>14 essais. Chacun a une commande, un critère, et ce qu'on fait s'il rate.</h2>
+  <p class="big">Les critères viennent du fichier produit (<code class="y">config/products/cam-nav-a.toml</code>) et de la pratique des études de capabilité. Les durées sont des estimations, pas des mesures. Cliquer un essai pour le détail.</p>
+  <div class="trials" id="trials"></div>
+</div></section>
+
+<section id="questions"><div class="wrap">
+  <div class="lab">4 · Avant d'acheter quoi que ce soit</div>
+  <h2>Six questions dont les réponses changent la nomenclature.</h2>
+  <div class="asks">
+    <div><b>Quel capteur, quel objectif, quel champ ?</b>Au-delà d'environ 120° de champ horizontal, il faut le modèle fisheye, et une mire plus grande ou plus proche.</div>
+    <div><b>Où va la calibration ?</b>EEPROM I2C sur le module, mémoire du calculateur, ou fichier côté drone : l'adaptateur I2C n'est utile que dans le premier cas.</div>
+    <div><b>Quelle interface caméra en production ?</b>MIPI derrière un calculateur compagnon, USB3 Vision, GigE : le pilote est écrit pour les trois, le câblage du nid change.</div>
+    <div><b>Que tolère le filtre de navigation ?</b>Les limites actuelles sont plausibles, pas les vôtres. L'erreur de rayon admissible fixe toutes les autres.</div>
+    <div><b>Quelle cadence, combien de modules par jour ?</b>62 s de robot par module estimés sur UR5e, soit au plus 58 modules à l'heure, plus le temps de chargement. Au-delà, deux nids ou deux cellules.</div>
+    <div><b>Un robot existe-t-il déjà sur place ?</b>Tout UR e-Series convient. Sinon l'occasion divise le coût du palier 1 par environ 1,5.</div>
+  </div>
+</div></section>
+
+<section id="risques"><div class="wrap">
+  <div class="lab">5 · Ce qui peut mal tourner, et ce qui est déjà prévu</div>
+  <h2>Les pièges connus d'un vrai banc, avec la parade et l'essai qui la vérifie.</h2>
+  <div class="panel scroll" style="margin-top:26px"><table class="bom">
+    <tr><th>Risque</th><th>Parade déjà dans le code ou le plan</th><th>Vérifié par</th></tr>
+    <tr><td>Mire voilée ou mal imprimée</td><td>Mesure au pied à coulisse et de la flèche avant tout ; le budget d'erreur montre qu'1 mm de voile multiplie l'erreur par 11</td><td class="n">E1</td></tr>
+    <tr><td>Reflet du panneau sur la mire inclinée</td><td>Vue refusée par la station (saturation) ; panneau incliné ou diffuseur, vu sur le rendu photoréaliste</td><td class="n">E6, E7</td></tr>
+    <tr><td>Robot moins précis que sa CAO</td><td>Mise en service sur 17 vues, résidu par vue ; refaite deux fois pour mesurer sa vraie dispersion</td><td class="n">E7</td></tr>
+    <tr><td>Le moyen de mesure bouge plus que les pièces</td><td>Étude type 1 avant toute pièce ; étalon à chaque prise de poste, station fermée s'il dérive</td><td class="n">E8, E9</td></tr>
+    <tr><td>Bon module rejeté, mauvais module accepté</td><td>Lot pilote à l'aveugle avec défauts réels plantés, comme dans la simulation</td><td class="n">E10</td></tr>
+    <tr><td>Champ magnétique du robot dans la calibration</td><td>Champ de la bride mesuré à la mise en service et retiré ; moteurs de la base tenus à distance</td><td class="n">E12</td></tr>
+    <tr><td>Notre netteté ne parle pas la langue du fournisseur</td><td>MTF50 par la méthode du bord incliné (ISO 12233), déjà dans le code, corrélée une fois à l'outil du marché</td><td class="n">E13</td></tr>
+    <tr><td>Focale qui bouge avec la température</td><td>Hors banc : vérification sur échantillon en étuve, pas sur chaque module</td><td class="n">plus tard</td></tr>
+    <tr><td>Sécurité de la cellule</td><td>Cobot, mais l'application doit passer son analyse de risques (outil, nid, vitesses) avant la production</td><td class="n">avant E8</td></tr>
+  </table></div>
+</div></section>
+
+<div class="end"><div class="wrap"><h2>Le code attend le matériel. Le palier 0 tient sur un bureau.</h2><a class="btn" href="cellule.html">Voir la cellule simulée →</a></div></div>
+<footer><div class="wrap">Prix relevés le 11/12/2026 sur les pages citées, hors taxes, à revérifier le jour de l'achat. Commandes : <span class="y">python -m cameraeol --help</span>. Détail de l'installation : <span class="y">docs/PRODUCTION.md</span>.</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const FX = {"€": 1, "$": 0.90, "£": 1.15};
+const BOM = [
+ {p:0, item:"Caméra d'essai USB OV9281", what:"1280 × 800, monochrome, obturation globale, UVC : même format que le module simulé, lue par la commande live", q:1, cur:"$", lo:55, hi:55, src:"AndyMark", url:"https://andymark.com/am-5749", note:"promotion affichée"},
+ {p:0, item:"Mire ChArUco A3", what:"11 × 8 carrés de 30 mm, sortie par cameraeol board, imprimée à 100 %, collée sur verre ou panneau composite", q:1, cur:"", lo:null, src:"", url:"", note:"", local:true},
+ {p:0, item:"Mire ChArUco aluminium prête à l'emploi (option)", what:"Autre format (11 × 8,5 pouces) : se décrit dans un fichier produit", q:1, cur:"$", lo:51, hi:51, src:"AndyMark", url:"https://andymark.com/products/am-calibration-board", note:"option, hors total", opt:true},
+ {p:1, item:"Robot UR5e", what:"Occasion, 2025, annonce en Italie", q:1, cur:"€", lo:18900, hi:18900, src:"Machineseeker", url:"https://www.machineseeker.ie/universal+robots-ur5e/i-20370665", note:"annonce, prix demandé", robot:"used"},
+ {p:1, item:"Robot UR5e", what:"Neuf, revendeur allemand", q:1, cur:"€", lo:30019, hi:30019, src:"Unchained Robotics", url:"https://unchainedrobotics.de/en/products/robot/cobot/universal-robots-ur5e?lang=en", note:"", robot:"new"},
+ {p:1, item:"Panneau lumineux uniforme 200 × 200 mm", what:"Champ plat : taches, pixels chauds, vignetage. Uniformité annoncée > 90 %", q:1, cur:"£", lo:637.5, hi:637.5, src:"Edmund Optics UK (Effilux)", url:"https://edmundoptics.co.uk/p/red-200-x-200-high-power-led-backlight/49406", note:"version rouge, existe en blanc"},
+ {p:1, item:"Contrôleur d'éclairage Gardasoft", what:"Allume, éteint et dose le panneau depuis la station (pilote lighting.py)", q:1, cur:"€", lo:1095, hi:1095, src:"Stemmer Imaging", url:"https://www.stemmer-imaging.com/en/gardasoft-trrt22020", note:"TR-RT220-20"},
+ {p:1, item:"Adaptateur USB-I2C Aardvark", what:"Écrit et relit la calibration dans l'EEPROM du module", q:1, cur:"$", lo:375, hi:375, src:"Total Phase", url:"https://www.totalphase.com/products/aardvark/", note:"prix fabricant"},
+ {p:1, item:"Nid usiné sur la bride", what:"Tient le module par ses appuis de montage, pas par l'optique", q:1, cur:"", lo:null, src:"", url:"", note:"devis atelier"},
+ {p:1, item:"Pied de mire et mire de production", what:"Mire plane sur verre ou composite aluminium, fixée au banc", q:1, cur:"", lo:null, src:"IDS Ensenso : prix sur demande", url:"https://en.ids-imaging.com/store/ensenso-calibration-pattern-200-mm-grid-24-mm.html", note:"devis"},
+ {p:2, item:"Magnétomètre fluxgate de référence", what:"Bartington Mag-03, 3 axes : champ du site et de la bride à la mise en service", q:1, cur:"$", lo:3300, hi:3300, src:"GMW", url:"https://gmw.com/product/mag-03-mag-13/", note:"fabriqué à la commande"},
+ {p:2, item:"Charte MTF SFRplus", what:"Pour corréler une fois notre MTF à l'outil du marché", q:1, cur:"$", lo:270, hi:850, src:"Imatest", url:"https://www.imatest.com/product/imatest-sfrplus-test-chart/", note:"selon taille"},
+ {p:2, item:"Licence Imatest Master, un an", what:"Le logiciel de référence de la corrélation", q:1, cur:"$", lo:2940, hi:2940, src:"Imatest", url:"https://store.imatest.com/imatest-master-subscription-license.html", note:"abonnement, un poste"},
+];
+let filt = "all", robot = "used";
+const eur = (v, c) => v * FX[c];
+const fmt = v => Math.round(v).toLocaleString("fr-FR");
+const money = (c, v) => c === "€" ? fmt(v) + " €" : c === "$" ? fmt(v) + " $" : fmt(v) + " £";
+const visible = r => !r.robot || r.robot === robot;
+function draw() {
+  let h = "<tr><th>Palier</th><th>Élément</th><th>Prix affiché HT</th><th>Source</th></tr>";
+  for (const r of BOM) {
+    if (!visible(r)) continue;
+    const off = filt !== "all" && String(r.p) !== filt;
+    const price = r.local ? '<span class="s">impression locale</span>' : r.lo == null ? '<span class="s">devis</span>' : (r.lo === r.hi ? money(r.cur, r.lo) : money(r.cur, r.lo) + " à " + money(r.cur, r.hi));
+    const src = r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.src}</a>` : `<span class="s">${r.src || "—"}</span>`;
+    h += `<tr class="${off ? "off" : ""}"><td class="n"><span class="pill">${r.p}</span></td><td><b>${r.item}</b><br><span class="s">${r.what}</span></td><td class="n">${price}${r.note ? `<br><span class="s">${r.note}</span>` : ""}</td><td>${src}</td></tr>`;
+  }
+  $("bom").innerHTML = h;
+  const t = [0, 1, 2].map(p => {
+    let lo = 0, hi = 0, dev = 0;
+    for (const r of BOM) if (r.p === p && visible(r) && !r.opt) { if (r.local) {} else if (r.lo == null) dev++; else { lo += eur(r.lo, r.cur); hi += eur(r.hi, r.cur); } }
+    return {lo, hi, dev};
+  });
+  $("tot").innerHTML = t.map((x, p) => `<div>palier ${p}${p ? " (en plus)" : ""}<b>${x.lo === x.hi ? "≈ " + fmt(x.lo) : "≈ " + fmt(x.lo) + " à " + fmt(x.hi)} €</b>${x.dev ? x.dev + " poste" + (x.dev > 1 ? "s" : "") + " sur devis" : "tout chiffré"}</div>`).join("");
+  $("hN1").firstChild.textContent = "≈ " + Math.round(t[1].lo / 1000) + " k€";
+  $("hN1").querySelector("small").textContent = "palier 1 : cellule pilote, UR5e " + (robot === "new" ? "neuf" : "d'occasion") + ", hors mécanique sur devis";
+  $("fx").textContent = "Totaux en euros avec des taux supposés : 1 $ = " + FX["$"].toFixed(2).replace(".", ",") + " €, 1 £ = " + FX["£"].toFixed(2).replace(".", ",") + " €. À refaire le jour de l'achat. Les options ne sont pas comptées.";
+}
+document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
+  filt = b.dataset.p;
+  document.querySelectorAll("[data-p]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+  draw();
+});
+$("robNew").onclick = e => { robot = robot === "used" ? "new" : "used"; e.target.classList.toggle("on", robot === "new"); e.target.setAttribute("aria-pressed", robot === "new"); draw(); };
+$("copyBom").onclick = e => {
+  const lines = ["palier\télément\tprix HT\tsource"].concat(BOM.filter(visible).map(r => [r.p, r.item, r.local ? "impression locale" : r.lo == null ? "devis" : (r.lo === r.hi ? money(r.cur, r.lo) : money(r.cur, r.lo) + " à " + money(r.cur, r.hi)), r.url || r.src].join("\t")));
+  navigator.clipboard.writeText(lines.join("\n")).then(() => { e.target.textContent = "Copiée"; setTimeout(() => e.target.textContent = "Copier la liste", 1500); });
+};
+draw();
+
+const TR = [
+ {id:"E1", p:0, t:"La mire est-elle juste ?", d:"30 min", cmd:"python -m cameraeol board --out mire.png", crit:"10 cases = 300,0 mm au pied à coulisse, dans les deux sens. Flèche mesurée à la règle de précision et notée.", ko:"Réimprimer sans « ajuster à la page », ou changer de support. Une mire fausse passe pour de la distorsion : rien d'autre ne vaut tant qu'E1 n'est pas vert."},
+ {id:"E2", p:0, t:"Première calibration d'une vraie caméra", d:"1 h", cmd:"python -m cameraeol live --serial ESSAI-001 --out runs/essai", crit:"Validité verte : reprojection ≤ 0,20 px, vues de contrôle jamais vues par le calcul ≤ 0,25 px, couverture de l'image ≥ 70 %, incertitude de focale ≤ 0,6 px.", ko:"Le rapport dit quelle vue ou quelle zone manque. Le verdict produit peut être rouge à juste titre : l'objectif d'essai n'est pas celui du module, il faut son propre fichier produit."},
+ {id:"E3", p:0, t:"Champ plat sur la vraie caméra", d:"30 min", cmd:"python -m cameraeol live … (étape champ plat, la station demande le panneau)", crit:"Au palier 0, un écran blanc derrière un diffuseur suffit pour voir les taches ; son uniformité n'est pas garantie. Niveau du panneau entre 60 et 200 niveaux de gris, éclairement des coins ≥ 42 % du centre, pixels chauds ≤ 25, aucune tache.", ko:"Niveau hors fenêtre : la mesure est refusée, pas le module. Régler l'exposition ou le panneau."},
+ {id:"E4", p:0, t:"La main tremble-t-elle plus que la caméra ?", d:"2 h", cmd:"10 fois E2 sur la même caméra", crit:"Dispersion de la focale et du centre optique sur 10 calibrations, comparée à l'incertitude annoncée par le calcul.", ko:"Si la dispersion dépasse largement l'incertitude annoncée, c'est la pose à la main qui domine : c'est l'argument chiffré pour le robot."},
+ {id:"E5", p:1, t:"Le plan de 21 vues passe-t-il dans la vraie cellule ?", d:"1 h, sans robot", cmd:"python -m cameraeol cell check-plan", crit:"21 vues sur 21 atteignables, distance au banc respectée pendant tout le trajet, marge aux singularités.", ko:"Une vue refusée bloque tout : déplacer le pied de mire dans la CAO, ou changer la vue."},
+ {id:"E6", p:1, t:"Répétition à blanc avec les vrais pilotes", d:"1 h", cmd:"python -m cameraeol cell dry-run", crit:"La séquence complète tourne, tous les pilotes répondent, aucune vue refusée pour une raison inattendue.", ko:"Le journal dit quel pilote ou quelle vue. On corrige avant de toucher une pièce."},
+ {id:"E7", p:1, t:"Mise en service du robot, deux fois", d:"½ journée", cmd:"python -m cameraeol cell commission  (×2)", crit:"Résidu par vue homogène ; l'écart entre les deux mises en service donne la vraie dispersion caméra-bride, à comparer aux 0,074 mm de la simulation.", ko:"Une vue isolée avec gros résidu désigne une pose robot. Un écart large entre les deux : jeu dans le nid ou le pied."},
+ {id:"E8", p:1, t:"Étude de capabilité type 1", d:"1 journée", cmd:"25 × python -m cameraeol cell run, même module", crit:"Cg et Cgk ≥ 1,33 sur focales et centre optique. En simulation : Cg 4,1 à 15,7.", ko:"Le moyen de mesure n'a pas le droit de juger une pièce tant que ce n'est pas vert. Chercher ce qui bouge : nid, pied, lumière, température."},
+ {id:"E9", p:1, t:"L'étalon à chaque prise de poste", d:"5 min par jour", cmd:"python -m cameraeol demarrer", crit:"Module étalon retrouvé dans ses limites ; sinon la station reste fermée.", ko:"Dérive : refaire la mise en service. La station refuse d'elle-même de tourner sur une mise en service plus vieille que la cellule."},
+ {id:"E10", p:1, t:"Lot pilote à l'aveugle, avec vrais défauts", d:"2 jours", cmd:"30 modules dont des défauts plantés par quelqu'un d'autre", crit:"Zéro bon module rejeté ; chaque défaut planté trouvé, pour la bonne raison (poussière, objectif desserré, vis aimantée, mire déplacée).", ko:"Chaque erreur de tri devient un test qui échoue, puis une correction. La simulation l'a fait sur 13 défauts ; ici, ce sont les vrais."},
+ {id:"E11", p:1, t:"Caméra-IMU sur la cellule", d:"½ journée", cmd:"python -m cameraeol cell excite  puis  python -m cameraeol camimu <enregistrement>", crit:"Rotation caméra-IMU, décalage d'horloge et biais gyro dans leurs limites, avec incertitudes ; bloc Kalibr écrit.", ko:"Excitation insuffisante détectée avant l'enregistrement ; refaire le mouvement."},
+ {id:"E12", p:2, t:"Magnétomètre sur le vrai champ", d:"½ journée", cmd:"python -m cameraeol mag  (champ du site et de la bride mesurés au fluxgate)", crit:"Champ de la bride mesuré et retiré ; couverture ≥ 0,08 ; erreur de cap au 95e centile ≤ 1°.", ko:"Cap hors limite avec un résidu faible : la bride ou un moteur du bras pollue. Rallonge amagnétique ou module de référence."},
+ {id:"E13", p:2, t:"Notre netteté contre l'outil du marché, puis le réglage", d:"1 journée", cmd:"python -m cameraeol focus sur 10 modules, puis Imatest sur la charte SFRplus", crit:"MTF50 de la station et MTF50 de référence d'accord à 5 % près, sur au moins 10 modules dont des flous. Chaque consigne de réglage appliquée ramène le module dans la tolérance de 5 µm.", ko:"Écart systématique : corriger notre mesure. Consigne fausse : mesurer l'ouverture réelle de l'objectif sur le module de référence."},
+ {id:"E14", p:2, t:"La calibration tient-elle en vol ?", d:"avec l'équipe navigation", cmd:"vols avec calibration de station contre calibration par défaut", crit:"Dérive de navigation visuelle plus faible avec la calibration de station. C'est le seul critère qui compte au final.", ko:"Remonter au budget d'erreur : quelle source domine en vol."},
+];
+$("trials").innerHTML = TR.map(x => `<details class="tr"><summary><span class="id">${x.id}</span><span class="t">${x.t}<small>${x.d}</small></span><span class="p">palier ${x.p}</span></summary>
+ <div class="body"><div><h4>Commande</h4><code>${x.cmd}</code></div><div><h4>Critère d'acceptation</h4><span class="ok">${x.crit}</span></div><div><h4>S'il rate</h4>${x.ko}</div></div></details>`).join("");
+}
+</script>
+</body>
+</html>
