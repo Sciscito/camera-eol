@@ -224,7 +224,7 @@ function drawImu(t){
   cx.strokeStyle='#1d1d1d'; cx.lineWidth=1; [0,0.8,1.6].forEach(g => { cx.beginPath(); cx.moveTo(60,Y1(g)); cx.lineTo(1240,Y1(g)); cx.stroke(); });
   plot(C.curves.imu_raw, Y1, '#8b8b84', 2); plot(C.curves.cam, Y1, '#f4ff52', 2);
   // bottom: their disagreement, magnified
-  const Y2 = w => 720 - Math.min(w,0.2)/0.2*300;
+  const Y2 = w => 740 - Math.min(w,0.2)/0.2*250;
   cx.fillStyle='#8b8b84'; cx.fillText('écart gyroscope − caméra, rad/s (échelle agrandie)', 60, 398);
   cx.strokeStyle='#1d1d1d'; [0,0.1,0.2].forEach(g => { cx.beginPath(); cx.moveTo(60,Y2(g)); cx.lineTo(1240,Y2(g)); cx.stroke(); cx.fillText(fr(g,1), 8, Y2(g)+7); });
   plot(C.curves.res_raw || [], Y2, '#ff5a5a', 2);
@@ -276,7 +276,7 @@ function results(t){
    <line x1="20" y1="140" x2="400" y2="140" stroke="#262626"/>
    <path d="${path}" fill="none" stroke="${imuDone?'#f4ff52':'#333'}" stroke-width="2"/>
    ${imuDone?`<line x1="${px(ib)}" y1="24" x2="${px(ib)}" y2="140" stroke="#5be38f" stroke-dasharray="4 3"/><text x="${px(ib)+6}" y="36" fill="#5be38f" font-size="12">pic ${fr(C.estimate.td_ms,2)} ms</text>`:''}
-   <text x="20" y="158" fill="#8b8b84" font-size="11">${xs[0]}</text><text x="210" y="158" fill="#8b8b84" font-size="11" text-anchor="middle">0</text><text x="400" y="158" fill="#8b8b84" font-size="11" text-anchor="end">+${xs[xs.length-1]}</text>`;
+   <text x="20" y="158" fill="#8b8b84" font-size="11">${fr(xs[0],0)}</text><text x="210" y="158" fill="#8b8b84" font-size="11" text-anchor="middle">0</text><text x="400" y="158" fill="#8b8b84" font-size="11" text-anchor="end">+${fr(xs[xs.length-1],0)}</text>`;
   $('timu').innerHTML = !imuDone ? '<tr><td class="s">en attente de l\'excitation</td></tr>' :
    '<tr><th></th><th>mesuré</th><th>± 1σ</th><th>limite</th></tr>' +
    `<tr><td>rotation caméra→IMU</td><td class="y">${C.estimate.R_ci_euler_deg.map(a=>fr(a,2)).join(' / ')}°</td><td class="s">${fr(C.estimate.sigma_rot_deg,3)}°</td><td class="s">≤ ${fr(C.limits.mount_deviation_max_deg,1)}° du plan</td></tr>` +
@@ -329,7 +329,10 @@ function render(t){
     if(t > (imuSeg ? imuSeg.t1 : DUR)) { drawImu(imuSeg.t1); state = 'TERMINÉ'; }
     else if(prev){ const vv = views[prev.pose]; drawFrame(vv.attempts[vv.attempts.length-1].frame, 0.28); state = t > lastCap.t1 ? 'CALCUL · ÉCRITURE' : 'DÉPLACEMENT'; }
     else { drawFrame(U.flat, 0.28); state='DÉPLACEMENT'; }
-    $('fst').textContent = 'EN MOUVEMENT'; $('fst').className = 'chip st'; $('fcap').textContent = seg.label.replace('to ','vers '); $('feedlab').textContent='—'; hud2 = seg.label.replace('to ','→ '); }
+    const fin = state === 'TERMINÉ';
+    $('fst').textContent = fin ? 'TERMINÉ' : 'EN MOUVEMENT'; $('fst').className = 'chip st' + (fin ? ' g' : '');
+    $('fcap').textContent = fin ? 'module calibré, caméra-IMU mesurée, bras revenu au repos' : seg.label.replace('to ','vers ');
+    $('feedlab').textContent = fin ? 'caméra-IMU' : '—'; hud2 = fin ? 'repos' : seg.label.replace('to ','→ '); }
   if(t > lastCap.t1 && t < (imuSeg?imuSeg.t0:DUR)) { state = U.verdict==='PASS'?'CONFORME':'REJETÉ'; }
   const se = $('state'); se.textContent = state; se.className = 'state'+(state==='CONFORME'||state==='TERMINÉ'?' pass':state==='REJETÉ'?' fail':'');
   $('hud1').textContent = state; $('hud2').textContent = hud2 || (ncap+' / 21 prises');
