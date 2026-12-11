@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sur la vraie ligne · UR5e, mise en service, axe optique, EEPROM</title>
+<title>Cellule robot · UR5e, mise en service, axe optique, EEPROM</title>
 <meta name="claude:search" content="Page jaune et noire qui montre le passage d'une station de calibration caméra simulée à une vraie cellule robot UR5e : architecture à code unique, mise en service main-œil avec image avant et après, plan robot vérifié, mesure de l'axe optique de chaque module, calibration du magnétomètre avec le piège du champ du robot, netteté ISO 12233 et consigne de réglage de la mise au point, image EEPROM et commandes d'installation.">
 <style>
 :root{--k:#0a0a0a;--y:#f4ff52;--t:#e8e8e2;--s:#8b8b84;--l:#262626;--g:#5be38f;--r:#ff5a5a;--c:#58c4ff;--mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -92,13 +92,13 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 </head>
 <body>
 <div class="bar"><div class="wrap"><span><span class="dot"></span><b class="y">CAMERA-EOL</b></span><span class="s">de la démo à la ligne</span>
-<nav><a href="index.html">Récit</a><a href="station.html">Station en marche</a><a class="on" href="cellule.html">Sur la vraie ligne</a><a href="demarrer.html">Démarrer en vrai</a></nav></div></div>
+<nav><a href="index.html">Vue d'ensemble</a><a href="station.html">Station en marche</a><a class="on" href="cellule.html">Cellule robot</a><a href="demarrer.html">Mise en œuvre</a></nav></div></div>
 
 <header class="hero"><div class="wrap">
   <div>
     <div class="kick">UR5e · RTDE · GenICam · EEPROM · EuRoC</div>
-    <h1>Le même code pilote un vrai UR5e.</h1>
-    <p class="lead">La station ne sait pas d'où viennent ses images : simulateur, rendu Blender ou vrai capteur. Ce qu'il fallait en plus pour une vraie ligne est écrit et testé : pilotes, mise en service du robot, mesure de l'axe optique de chaque module, calibration écrite dans l'EEPROM du module, caméra-IMU sur un vrai enregistrement.</p>
+    <h1>Intégration cellule : pilotes, mise en service, axe optique, EEPROM.</h1>
+    <p class="lead">La station ne sait pas d'où viennent ses images : simulateur, rendu Blender ou vrai capteur. Ce qu'une cellule réelle demande en plus est écrit et testé contre des simulateurs d'interface : pilotes, mise en service du robot, mesure de l'axe optique de chaque module, calibration écrite dans l'EEPROM du module, caméra-IMU sur un vrai enregistrement.</p>
     <div class="nums" id="heroNums"></div>
     <p class="mono" style="font-size:12px;margin-top:16px;opacity:.75">Répétition à blanc : vrais pilotes, cellule simulée volontairement différente de sa CAO. Pas encore essayé sur un vrai robot.</p>
   </div>
@@ -111,7 +111,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 
 <section id="mise-en-service"><div class="wrap">
   <div class="lab">1 · Mise en service</div>
-  <h2>Le robot ne sait pas où est la mire. On le lui apprend en 17 vues.</h2>
+  <h2>Mise en service : main-œil et position de la mire en 17 vues.</h2>
   <p class="big">Le pied de mire est posé à la main, le module est collé dans son nid avec un peu de biais : la vraie cellule n'est jamais sa CAO. Un module de référence montre la mire au robot sous 17 vues tournées autour des trois axes. Le calcul (forme fermée, puis moindres carrés sur les pixels) donne la caméra sur la bride et la mire dans le repère du robot. Ci-dessous, mêmes angles articulaires : là où la mire est vraiment, là où la CAO la croit, là où la cellule mesurée la croit.</p>
   <div class="two">
     <div class="panel">
@@ -146,7 +146,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 
 <section id="robot"><div class="wrap">
   <div class="lab">2 · Le robot</div>
-  <h2>Aucune vue ne part au robot sans avoir été vérifiée.</h2>
+  <h2>Vérification du plan de mouvement avant exécution.</h2>
   <p class="big">Chaque vue de la station devient une cible de bride, puis une solution articulaire. L'ordre des vues est libre pour la calibration, pas pour le robot : la cellule choisit l'ordre, la configuration du bras et, quand c'est plus court, la même vue avec la mire tournée de 180° dans son plan (mêmes coins vus aux mêmes endroits de l'image, identifiants permutés). Avant le premier mouvement : atteinte au centième de millimètre, distance au banc au départ, à l'arrivée et tout le long du trajet articulaire, marge à la singularité du poignet. Une seule vue refusée, et la station ne démarre pas.</p>
   <div class="two ta">
     <div class="panel"><div class="lab">Plan vérifié sur la cellule mesurée, dans l'ordre exécuté · degrés</div><div class="scroll"><table id="planT" style="margin-top:8px"></table></div></div>
@@ -167,7 +167,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 
 <section id="axe"><div class="wrap">
   <div class="lab">3 · L'axe optique de chaque module</div>
-  <h2>Le robot devient un instrument : chaque module repart avec son axe optique mesuré.</h2>
+  <h2>Axe optique de chaque module, mesuré sans prise supplémentaire.</h2>
   <p class="big">Le nid tient le module par ses appuis de montage. Une fois la mire connue dans le repère du robot, la seule inconnue de chaque vue de production est la caméra dans son nid. Les 21 vues de la station la donnent au passage, sans prise de plus : c'est l'orientation du capteur par rapport à la mécanique du module, l'a priori caméra-corps dont le filtre de navigation a besoin.</p>
   <div class="two tb">
     <div class="panel"><svg id="bs" viewBox="0 0 420 420" style="width:100%;max-width:520px;display:block;margin:auto" aria-label="Écart de l'axe optique, vrai et mesuré"></svg></div>
@@ -180,8 +180,8 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 
 <section id="mag"><div class="wrap">
   <div class="lab">4 · Le magnétomètre, sur le même bras</div>
-  <h2>Le robot fausse la boussole qu'il calibre. La station le mesure et le retire.</h2>
-  <p class="big">Sans GPS, c'est le magnétomètre qui donne le cap quand le drone vole droit : le gyroscope dérive, la caméra a besoin de texture. Il faut lui retirer le fer dur (pièces aimantées qui bougent avec lui), le fer doux (fer proche qui déforme le champ) et son défaut de montage. Le piège d'un banc robot : tout ce qui est fixé à la bride et tourne avec le module s'ajoute exactement comme le fer dur du module. Calibré sur le robot sans précaution, le module part avec le champ du robot dans sa calibration. La mise en service le mesure une fois, avec un module de référence calibré hors du robot, et la station le retire à chaque module.</p>
+  <h2>Magnétomètre : compensation du champ propre au robot.</h2>
+  <p class="big">Sans GPS, c'est le magnétomètre qui donne le cap quand le drone vole droit : le gyroscope dérive, la caméra a besoin de texture. Il faut lui retirer le fer dur (pièces aimantées qui bougent avec lui), le fer doux (fer proche qui déforme le champ) et son défaut de montage. Point propre au banc robot : tout ce qui est fixé à la bride et tourne avec le module s'ajoute exactement comme le fer dur du module. Calibré sur le robot sans précaution, le module part avec le champ du robot dans sa calibration. La mise en service le mesure une fois, avec un module de référence calibré hors du robot, et la station le retire à chaque module.</p>
   <div class="two ta">
     <div class="panel">
       <div class="lab">Norme du champ mesuré, pour chacune des <span id="mN"></span> orientations · µT</div>
@@ -198,9 +198,9 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 </div></section>
 
 <section id="reglage"><div class="wrap">
-  <div class="lab">5 · Régler, pas seulement juger</div>
-  <h2>La station dit de combien tourner l'objectif. Et quand il ne faut surtout pas y toucher.</h2>
-  <p class="big">Un module flou peut avoir trois causes, et une seule se règle. L'objectif mal vissé : la bague le corrige. Le capteur basculé : la bague n'y peut rien, ça vient du collage. L'objectif mou : rien à régler, il faut le changer. Le robot recule le module devant une mire de netteté (carrés inclinés de 5°, la méthode de la norme ISO 12233) en <span id="fN"></span> pas, et la station mesure la netteté (MTF50) dans cinq zones de l'image à chaque pas. Le centre dit où est l'objectif, les coins disent si le capteur penche, le meilleur point dit si la lentille elle-même est bonne.</p>
+  <div class="lab">5 · Réglage de la mise au point</div>
+  <h2>Diagnostic du flou par balayage : décalage de l'objectif, basculement du capteur, objectif défectueux.</h2>
+  <p class="big">Un module flou peut avoir trois causes, et une seule se règle. L'objectif mal vissé : la bague le corrige. Le capteur basculé : défaut d'assemblage, la bague ne le corrige pas. L'objectif mou : rien à régler, il faut le changer. Le robot recule le module devant une mire de netteté (carrés inclinés de 5°, la méthode de la norme ISO 12233) en <span id="fN"></span> pas, et la station mesure la netteté (MTF50) dans cinq zones de l'image à chaque pas. Le centre dit où est l'objectif, les coins disent si le capteur penche, le meilleur point dit si la lentille elle-même est bonne.</p>
   <div class="two ta">
     <div class="panel">
       <div class="tog" id="fTog" role="group" aria-label="Module"></div>
@@ -218,14 +218,14 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
     <div class="panel"><div class="lab">La mesure elle-même, contre un flou connu</div>
       <div class="chart"><svg id="fVal" viewBox="0 0 640 240" aria-label="MTF mesurée par la station contre la MTF exacte, pour quatre flous connus"></svg></div>
       <p class="mono s" style="font-size:12.5px;margin:8px 0 0" id="fValCap"></p></div>
-    <div class="panel"><div class="lab">Ce que ça change sur une ligne</div>
+    <div class="panel"><div class="lab">Conséquences en production</div>
       <ul style="margin:10px 0 0;padding-left:18px;color:#cfcfc8;font-size:15px" id="fWhy"></ul></div>
   </div>
 </div></section>
 
 <section id="budget"><div class="wrap">
-  <div class="lab">6 · Ce qui limite la précision</div>
-  <h2>Pour calibrer très précisément, il faut savoir ce qui coûte. Chaque source est chiffrée.</h2>
+  <div class="lab">6 · Budget d'erreur</div>
+  <h2>Contribution de chaque source d'erreur, isolée.</h2>
   <p class="big">Chaque source d'erreur d'un vrai banc est appliquée seule sur une référence propre, puis le solveur de la station recalibre ; <span id="bTrials"></span> essais par réglage. Mesure retenue : ce que voit le filtre de navigation, la direction du rayon derrière chaque pixel, comparée à la vraie (95<sup>e</sup> centile sur l'image, rotation commune retirée car la calibration caméra-IMU l'absorbe).</p>
   <div class="two tb">
     <div class="panel"><div class="lab">Erreur de direction en bord d'image · minutes d'arc</div><div id="bud" style="margin-top:10px"></div></div>
@@ -239,7 +239,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 
 <section id="eeprom"><div class="wrap">
   <div class="lab">7 · Ce que le module emporte</div>
-  <h2>La calibration voyage dans le module, pas dans un fichier qu'on perd.</h2>
+  <h2>Stockage de la calibration dans l'EEPROM du module.</h2>
   <p class="big">Le module change de drone, le calculateur est reflashé : la calibration doit vivre dans le module. Elle est écrite dans son EEPROM page par page, relue en entier et comparée octet par octet. À la lecture, une seule vérification ratée et le module est traité comme non calibré, jamais comme « probablement bon ».</p>
   <div class="two tc">
     <div class="panel">
@@ -270,8 +270,8 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 </div></section>
 
 <section id="limites"><div class="wrap">
-  <div class="lab">9 · Ce qui reste à prouver</div>
-  <h2>Dit franchement.</h2>
+  <div class="lab">9 · Limites</div>
+  <h2>Ce qui n'est pas encore démontré.</h2>
   <ul class="lim">
     <li><b>Aucun essai sur un vrai UR5e ni sur une vraie caméra industrielle.</b> Les pilotes suivent la documentation de ur_rtde et de harvesters, et sont testés contre des faux qui en imitent l'interface. Premier jour sur la vraie cellule : <span class="mono">cell check-plan</span>, puis <span class="mono">commission</span> deux fois pour mesurer la vraie dispersion.</li>
     <li><b>Incertitude main-œil optimiste.</b> Elle ne voit que le bruit des pixels : 0,013 mm annoncés, 0,074 mm réels, parce que la répétabilité du robot (0,03 mm simulés) n'est pas dans le modèle.</li>
@@ -283,7 +283,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
   </ul>
 </div></section>
 
-<div class="end"><div class="wrap"><h2>Voir un module passer en station, image par image. Ou ce qu'il faut pour le faire en vrai.</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="station.html">▶ Station en marche</a><a class="btn" href="demarrer.html">Démarrer en vrai →</a></div></div></div>
+<div class="end"><div class="wrap"><h2>Voir aussi : le rejeu d'un module, et la mise en œuvre matérielle.</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="station.html">▶ Station en marche</a><a class="btn" href="demarrer.html">Mise en œuvre →</a></div></div></div>
 <footer><div class="wrap">Tous les chiffres viennent de <span class="y">python -m cameraeol cell dry-run</span> et de <span class="y">tools/export_cell.py</span>. Tests : <span class="y">python tests/run_tests.py cell camimu</span>. UR5e : modèle MuJoCo Menagerie (BSD-3).</div></footer>
 
 <script src="media/cell.js"></script>
@@ -336,7 +336,7 @@ const cm = C.commissioning, P = C.production, ov = C.overlay;
       <tr><td>montage du capteur</td><td>${fr(md.mount_true_deg, 2)}°</td><td class="y">${fr(md.mount_est_deg, 2)}°</td><td>${fr(md.mount_error_deg, 3)}°</td></tr>
       <tr><td>fer doux, rapport des axes</td><td>${fr(md.anisotropy_true, 3)}</td><td class="y">${fr(md.anisotropy, 3)}</td><td></td></tr>
       <tr><td>couverture de la sphère</td><td class="s">vues : ${fr(M.coverage.views_only, 3)}</td><td class="y">${fr(M.coverage.with_wrist_turns, 3)}</td><td class="s">≥ ${fr(M.limits.coverage_min, 2)}</td></tr>`;
-    $("mTxt").innerHTML = `Quatre cas, quatre verdicts justes. Le module bien traité passe avec ${fr(h.calibrated, 2)}° de cap. Le même module calibré sans retirer la bride (${fr(fl.norm_ut, 1)} µT, hypothèse : un aimant de ${fr(fl.moment_am2, 2)} A·m² à ${fr(fl.distance_m * 100, 0)} cm) perd ${fr(h.on_robot_no_flange_comp, 1)}° dès qu'il quitte la cellule : rejeté. Avec les 21 vues caméra seules, le résidu est minuscule mais la calibration est fausse : la station voit que la sphère n'est pas couverte (${fr(M.coverage.views_only, 3)} pour ${fr(M.limits.coverage_min, 2)} exigés) et refuse de l'écrire. Un module avec une vis aimantée près du capteur est rejeté pour son seul fer dur. Hypothèses dites : champ du site (${fr(F, 0)} µT, inclinaison ${fr(M.site.inclination_deg, 0)}°), bruit du capteur, champ de la bride. <span class="mono y">python -m cameraeol mag</span>`;
+    $("mTxt").innerHTML = `Les quatre cas reçoivent le verdict attendu. Le module bien traité passe avec ${fr(h.calibrated, 2)}° de cap. Le même module calibré sans retirer la bride (${fr(fl.norm_ut, 1)} µT, hypothèse : un aimant de ${fr(fl.moment_am2, 2)} A·m² à ${fr(fl.distance_m * 100, 0)} cm) perd ${fr(h.on_robot_no_flange_comp, 1)}° dès qu'il quitte la cellule : rejeté. Avec les 21 vues caméra seules, le résidu est minuscule mais la calibration est fausse : la station voit que la sphère n'est pas couverte (${fr(M.coverage.views_only, 3)} pour ${fr(M.limits.coverage_min, 2)} exigés) et refuse de l'écrire. Un module avec une vis aimantée près du capteur est rejeté pour son seul fer dur. Hypothèses dites : champ du site (${fr(F, 0)} µT, inclinaison ${fr(M.site.inclination_deg, 0)}°), bruit du capteur, champ de la bride. <span class="mono y">python -m cameraeol mag</span>`;
   }
 }
 
@@ -399,11 +399,11 @@ const cm = C.commissioning, P = C.production, ov = C.overlay;
     $("fValCap").textContent = `Bords inclinés de 5°, flous connus (σ = ${F.esfr.cases.map(c => fr(c.sigma_px, 1)).join(", ")} px), intégrés sur le pixel, avec bruit. Pointillé : MTF exacte. Points : MTF mesurée par la station. MTF50 à ${fr(F.esfr.max_error_pct, 1)} % près au pire. Fréquence en cycles par pixel.`;
     const md = F.modules.defocalise;
     $("fWhy").innerHTML = [
-      `<b>Un module récupéré au lieu d'un rebut.</b> L'objectif mal vissé de ${fr(md.offset_um.true, 0)} µm est retrouvé à ${fr(Math.abs(md.offset_um.measured - md.offset_um.true), 1)} µm près ; consigne : ${esc(md.advice.split(",")[0].split(" (")[0].toLowerCase())}. Après réglage : ${VD[md.after.verdict][0].toLowerCase()}.`,
-      `<b>Pas de réglage inutile.</b> Le capteur basculé et l'objectif mou sont rejetés avec leur cause : tourner la bague n'aurait rien corrigé.`,
-      `<b>Le vocabulaire du fournisseur.</b> MTF50 en cycles par pixel, méthode du bord incliné de la norme : la même mesure qu'un banc d'optique, à corréler une fois avec l'outil du marché (essai E13).`,
+      `<b>Module récupérable.</b> L'objectif mal vissé de ${fr(md.offset_um.true, 0)} µm est retrouvé à ${fr(Math.abs(md.offset_um.measured - md.offset_um.true), 1)} µm près ; consigne : ${esc(md.advice.split(",")[0].split(" (")[0].toLowerCase())}. Après réglage : ${VD[md.after.verdict][0].toLowerCase()}.`,
+      `<b>Pas de réglage sans effet.</b> Le capteur basculé et l'objectif mou sont rejetés avec leur cause : tourner la bague n'aurait rien corrigé.`,
+      `<b>Mesure normalisée.</b> MTF50 en cycles par pixel, méthode du bord incliné de la norme : la même mesure qu'un banc d'optique, à corréler une fois avec l'outil du marché (essai E13).`,
       `<b>Ce que coûte le balayage.</b> ${F.distances_mm.length} arrêts du robot en plus, seulement pour les modules dont l'objectif n'est pas encore collé.`,
-      `<b>Hypothèses dites.</b> Lentille mince à plan image plat (un vrai grand angle ajoute courbure de champ et astigmatisme, mesurés une fois sur le module de référence), ouverture f/${fr(F.lens.f_number, 1)} et pas M12 × ${fr(F.lens.thread_pitch_mm, 1)} lus sur les fiches techniques, mise au point voulue à ${F.lens.focus_distance_m} m. <span class="mono y">python -m cameraeol focus</span>`,
+      `<b>Hypothèses.</b> Lentille mince à plan image plat (un vrai grand angle ajoute courbure de champ et astigmatisme, mesurés une fois sur le module de référence), ouverture f/${fr(F.lens.f_number, 1)} et pas M12 × ${fr(F.lens.thread_pitch_mm, 1)} lus sur les fiches techniques, mise au point voulue à ${F.lens.focus_distance_m} m. <span class="mono y">python -m cameraeol focus</span>`,
     ].map(t => `<li style="margin:0 0 10px">${t}</li>`).join("");
   }
 }

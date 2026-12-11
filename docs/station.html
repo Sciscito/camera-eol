@@ -80,7 +80,7 @@ svg text{font-family:var(--mono)}
 </head>
 <body>
 <div class="bar"><span><span class="dot"></span><b class="y">EOL-CAM-01</b></span><span class="hide">produit CAM-NAV-A</span><span>module <b class="y" id="serial">PR-0001</b></span><span class="state" id="state">PRÊT</span><span class="hide" id="clock">00:00.0</span>
-<span class="rej">rejoué : film et images rendus d'avance · décisions du vrai logiciel, enregistrées au passage · <a href="index.html">← le récit</a> · <a href="cellule.html">sur la vraie ligne →</a> · <a href="demarrer.html">démarrer en vrai →</a> · <a href="vitrine/index.html">tableau ingénieur →</a></span></div>
+<span class="rej">rejoué : film et images rendus d'avance · décisions du vrai logiciel, enregistrées au passage · <a href="index.html">← vue d'ensemble</a> · <a href="cellule.html">cellule robot →</a> · <a href="demarrer.html">mise en œuvre →</a> · <a href="vitrine/index.html">tableau ingénieur →</a></span></div>
 
 <div class="main">
  <div>
@@ -296,7 +296,7 @@ const cells = $('cells'), tip = $('tip');
 const me = document.createElement('a'); me.className='me'; me.href='#'; me.onmouseenter = () => tip.textContent = 'PR-0001 · photoréaliste · '+(U.verdict==='PASS'?'conforme':'rejeté'); cells.appendChild(me);
 S.lot.units.forEach(u => { const a = document.createElement('a'); a.className = u.verdict==='PASS' ? '' : 'f'; a.href = 'vitrine/index.html'; a.target = '_blank';
   a.onmouseenter = () => tip.textContent = `${u.serial} · ${u.verdict==='PASS'?'conforme':'rejeté : '+u.failures.map(f=>CODES[f]||f).join(', ')} · cycle ${fr(u.cycle_s)} s`; cells.appendChild(a); });
-const L = S.lot.summary; $('lotsum').textContent = `${L.pass} conformes · ${L.fail} rejetés · 13/13 pièges trouvés · cycle moyen ${fr(L.cycle_mean_s)} s`;
+const L = S.lot.summary; $('lotsum').textContent = `${L.pass} conformes · ${L.fail} rejetés · 13/13 défauts détectés · cycle moyen ${fr(L.cycle_mean_s)} s`;
 
 /* ---------- joints ---------- */
 const J = S.joints, JN = ['base','épaule','coude','poignet 1','poignet 2','poignet 3'], jd = $('joints'), jv = [];

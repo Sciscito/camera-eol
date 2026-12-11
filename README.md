@@ -2,7 +2,7 @@
 
 Une station qui calibre et teste des modules caméra en sortie de production, et les déclare conformes, rejetés ou à reprendre. Elle produit pour chacun des fichiers de calibration prêts à charger et un certificat traçable.
 
-Elle tourne ici sur des modules simulés, avec des défauts que **tu caches toi-même**. Le code de la station est celui qui tournerait sur le vrai banc. Il ne reçoit que des images, par une interface caméra, et ne lit jamais la vérité. Des tests le vérifient sur le code lui-même. La séparation est faite par le code, pas par deux processus isolés : c'est dit plus bas.
+Elle tourne ici sur des modules simulés, avec des défauts injectés à l'aveugle, éventuellement par le lecteur lui-même. Le code de la station est celui qui tournerait sur le vrai banc. Il ne reçoit que des images, par une interface caméra, et ne lit jamais la vérité. Des tests le vérifient sur le code lui-même. La séparation est faite par le code, pas par deux processus isolés : c'est dit plus bas.
 
 ![Cellule de calibration : UR5e portant un module caméra devant une mire ChArUco (rendu Blender Cycles)](docs/media/cell-wide-960.jpg)
 
@@ -10,15 +10,15 @@ Elle tourne ici sur des modules simulés, avec des défauts que **tu caches toi-
 
 | | |
 |---|---|
-| [`docs/index.html`](docs/index.html) | le récit : pourquoi une caméra mal calibrée fait dériver un drone sans GPS, la cellule, les preuves, les limites |
+| [`docs/index.html`](docs/index.html) | vue d'ensemble : contexte (navigation sans GNSS), cellule, validation, limites |
 | [`docs/station.html`](docs/station.html) | un module passe en station : film du UR5e, images vues par le module, console, verdict, puis caméra-IMU |
-| [`docs/cellule.html`](docs/cellule.html) | sur la vraie ligne : pilotes, mise en service du robot, axe optique de chaque module, magnétomètre, réglage de la mise au point, EEPROM, installation |
-| [`docs/demarrer.html`](docs/demarrer.html) | démarrer en vrai : matériel chiffré avec ses sources, trois paliers, 14 essais avec commande et critère d'acceptation |
+| [`docs/cellule.html`](docs/cellule.html) | cellule robot : pilotes, mise en service du robot, axe optique de chaque module, magnétomètre, réglage de la mise au point, EEPROM, installation |
+| [`docs/demarrer.html`](docs/demarrer.html) | mise en œuvre : nomenclature avec prix publics et sources, trois paliers, 14 essais avec commande et critère d'acceptation |
 
-| Ce qui est prouvé | Résultat |
+| Ce qui est démontré (en simulation) | Résultat |
 |---|---|
-| Lot de 50 modules, 13 défauts cachés à l'aveugle | 13/13 rejetés pour la bonne cause, 0 bon module rejeté |
-| La vraie station sur des images photoréalistes (Blender) | CONFORME, focale à 0,12 px de la vérité cachée |
+| Lot de 50 modules, 13 défauts injectés à l'aveugle | 13/13 rejetés pour la bonne cause, 0 bon module rejeté |
+| Logiciel de station sur images photoréalistes (Blender) | CONFORME, focale à 0,12 px de la vérité cachée |
 | Rotation caméra-IMU, décalage d'horloge | 0,06° et 0,01 ms de la vérité |
 | Mise en service du robot (cellule simulée fausse de 5,6 mm et 1,6° par rapport à sa CAO) | 0,07 mm et 0,007° après main-œil |
 | Magnétomètre sur le même bras : fer dur, fer doux, montage, champ de la bride du robot | cap à 0,36° (95e centile) ; sans retirer la bride, 15,2° et rejeté |
@@ -33,10 +33,10 @@ Elle tourne ici sur des modules simulés, avec des défauts que **tu caches toi-
 
 ## Sans rien installer
 
-**Pour quelqu'un qui découvre** : `docs/index.html`, le récit en une page (pourquoi la calibration compte quand le GPS est brouillé, la cellule, les preuves, les limites), puis `docs/station.html` : un module passe en station, film photoréaliste du bras UR5e, images vues par le module avec les coins lus, console, verdict, puis l'étape caméra-IMU. Détail dans [`blender/README.md`](blender/README.md).
+**Première lecture** : `docs/index.html`, la vue d'ensemble (contexte, cellule, validation, limites), puis `docs/station.html` : un module passe en station, film photoréaliste du bras UR5e, images vues par le module avec les coins lus, console, verdict, puis l'étape caméra-IMU. Détail dans [`blender/README.md`](blender/README.md).
 
 
-Ouvrir **`docs/vitrine/index.html`** dans un navigateur, puis **« Visite guidée · 2 min »** en haut à droite : le tableau de bord d'un lot de 50 modules passé à l'aveugle, avec 13 modules piégés. Choisir un module rouge, puis **« Rejouer le passage en station »** : ses vraies images et ses vraies décisions défilent dans l'ordre où la station les a prises, du champ plat au verdict.
+Ouvrir **`docs/vitrine/index.html`** dans un navigateur, puis **« Visite guidée · 2 min »** en haut à droite : le tableau de bord d'un lot de 50 modules passé à l'aveugle, avec 13 modules à défaut injecté. Choisir un module rouge, puis **« Rejouer le passage en station »** : ses vraies images et ses vraies décisions défilent dans l'ordre où la station les a prises, du champ plat au verdict.
 
 | Lot DEMO, 50 modules | Résultat |
 |---|---|
@@ -62,19 +62,19 @@ Cette commande affiche le parcours et ce qui est déjà fait :
 |---|---|---|---|
 | 1 | Ouvrir le poste | `python -m cameraeol demarrer` | Environnement, empreinte du code, limites, autotest de la détection, module étalon. Sans prise de poste de moins de 12 h, pour ce code et ces limites, la station refuse de tester. |
 | 2 | Lire le code | `python -m cameraeol code` | Ordre de lecture, rôle de chaque fichier, frontière station / simulateur vérifiée. |
-| 3 | Cacher tes défauts | `python -m cameraeol pieges` | Écrit `mes_pieges.toml` : quel module, quel défaut, quelle gravité. Ou `--hasard 10` pour ne pas les connaître toi-même. |
+| 3 | Injecter ses propres défauts | `python -m cameraeol pieges` | Écrit `mes_pieges.toml` : quel module, quel défaut, quelle gravité. Ou `--hasard 10` pour ne pas les connaître soi-même. |
 | 4 | Passer le lot à l'aveugle | `python -m cameraeol lot --blind mes_pieges.toml --out runs/AVEUGLE` | La vérité est scellée (sha256 dans `lot.json`) avant le premier verdict. |
 | 5 | Lire les résultats | ouvrir `runs/AVEUGLE/index.html` | Chaque module, chaque image, chaque critère, puis « Révéler la vérité ». |
-| 6 | Saboter le code | `python tools/sabotage.py --patch mes_sabotages.toml` | **Tes** erreurs, plantées une à une dans une copie du code : un test doit échouer pour chacune. Sans `--patch`, les 18 sabotages livrés. |
+| 6 | Saboter le code | `python tools/sabotage.py --patch mes_sabotages.toml` | Ses propres erreurs, injectées une à une dans une copie du code : un test doit échouer pour chacune. Sans `--patch`, les 18 sabotages livrés. |
 | 7 | Fausser le banc | `python -m cameraeol golden --stretch 1.003 1.0` | Une mire étirée de 0,3 % : l'étalon sort de ses limites, la ligne s'arrête. |
-| 8 | Le piège de l'erreur de reprojection | `python tools/piege_rms.py` | Une calibration peut avoir une erreur de reprojection minuscule et une focale fausse. La station la refuse. |
-| 9 | Une vraie caméra | `python -m cameraeol.realcam target`, puis `webcam` | Le même code de détection et de calibration, sur ta webcam, avec la mire affichée à l'écran. Guide : `docs/ESSAI-WEBCAM.md`. |
+| 8 | Reprojection faible, focale fausse | `python tools/piege_rms.py` | Une calibration peut avoir une erreur de reprojection minuscule et une focale fausse. La station la refuse. |
+| 9 | Une vraie caméra | `python -m cameraeol.realcam target`, puis `webcam` | Le même code de détection et de calibration, sur une webcam, avec la mire affichée à l'écran. Guide : `docs/ESSAI-WEBCAM.md`. |
 
 Tests : `python tests/run_tests.py` (ou `pytest`), 81 tests, environ 8 minutes ; `python tests/run_tests.py qc architecture` pour les rapides.
 
 ## Sur une vraie cellule robot
 
-Le même code pilote un vrai UR5e, une vraie caméra industrielle et l'EEPROM du module. Guide complet : [`docs/PRODUCTION.md`](docs/PRODUCTION.md).
+Pilotes écrits pour l'UR5e (RTDE), les caméras GenICam et UVC, l'éclairage et l'EEPROM I2C du module ; testés contre des simulateurs d'interface, pas encore sur matériel. Guide complet : [`docs/PRODUCTION.md`](docs/PRODUCTION.md).
 
 ```
 python -m pip install -e .[cell]
@@ -105,18 +105,18 @@ La répétition à blanc part d'une cellule volontairement fausse par rapport à
 
 Trois verdicts, séparés exprès : **conforme**, **rejeté** (mesure fiable, produit hors tolérance), **à reprendre** (la mesure elle-même n'est pas fiable : on ne jette pas une pièce sur une mesure douteuse).
 
-## Comment vérifier que ça marche sans me croire sur parole
+## Vérification indépendante
 
 | Doute | Où regarder |
 |---|---|
 | La station triche-t-elle en lisant la vérité ? | `tests/test_architecture.py` ; `python -m cameraeol code` affiche la frontière |
 | La vérité a-t-elle été modifiée après coup ? | sha256 de `_sealed/truth.json` écrit dans `lot.json` avant le premier module ; `verify` le recontrôle |
-| Les tests testent-ils vraiment quelque chose ? | `python tools/sabotage.py --patch` avec tes propres erreurs : la liste livrée est écrite par le même auteur que les tests, la tienne ne l'est pas |
-| Les incertitudes annoncées sont-elles honnêtes ? | tableau « Précision contre la vérité » : part des erreurs réelles sous 2σ |
+| Les tests détectent-ils les erreurs ? | `python tools/sabotage.py --patch` avec ses propres erreurs : la liste livrée est écrite par l'auteur des tests, une liste externe ne l'est pas |
+| Les incertitudes annoncées sont-elles fiables ? | tableau « Précision contre la vérité » : part des erreurs réelles sous 2σ |
 | Le moyen de mesure est-il capable ? | `python -m cameraeol repeat` : Cg et Cgk (étude type 1) |
 | Le code qui a produit un certificat est-il celui du dépôt ? | version, commit et « .modifie » dans chaque certificat ; empreinte du code à la prise de poste |
 
-## Limites, dites franchement
+## Limites connues
 
 Relevées par une relecture critique indépendante. Celles qui faussaient un résultat sont corrigées ; celles-ci restent.
 
@@ -126,13 +126,13 @@ Relevées par une relecture critique indépendante. Celles qui faussaient un ré
 | Défauts injectés surtout nets (gravité 1) | le score « défauts trouvés » est facile ; les cas limites se jouent à gravité 0,5-0,7 | balayage de gravité : probabilité de détection en fonction de la distance à la limite |
 | Poussière simulée petite et contrastée ; vraie poussière sur la vitre : grande et pâle (1-5 %) | la détection de taches est trop facile ici | détection multi-échelle sur un champ plat moyenné |
 | Reflet et bougé tirés au hasard à chaque prise | une reprise à la même pose efface le reflet, ce qui est optimiste pour un reflet réel | reflet fonction de la pose et de l'éclairage |
-| Netteté : une valeur médiane pour toute l'image | une lentille basculée, flou d'un seul côté, n'est pas vue par ce critère | netteté par zone (centre et quatre coins) |
+| Netteté du verdict station : une valeur médiane pour toute l'image | un capteur basculé n'est pas vu par ce critère | netteté par zone : faite dans l'étape de mise au point (`focus.py`), pas encore reprise dans le verdict de la station |
 | Validation : chaque vue réservée garde sa propre pose ajustée | elle absorbe une partie d'une erreur de focale | comparer la pose mesurée à la pose commandée du robot |
 | Couverture : une case comptée dès un coin | les extrémités de l'image restent peu mesurées (coins jusqu'à 75-80 % du rayon) | critère de rayon maximal couvert, plan de poses plus proche des bords |
 | « Marginal » est un signal, pas une bande de garde | une valeur juste sous la limite passe | bande de garde réelle à partir de l'étude de répétabilité |
 | Station et simulateur dans le même processus | la séparation est garantie par le code et ses tests, pas par le système | rejouer les images depuis des fichiers dans un processus séparé |
 
-Et en général : les limites d'acceptation sont plausibles, pas issues d'un cahier des charges réel. La calibration est intrinsèque seulement ; le calage caméra-IMU est l'étape suivante (format Kalibr déjà produit).
+Et en général : les limites d'acceptation sont plausibles, pas issues d'un cahier des charges réel. Le calage caméra-IMU couvre rotation, décalage d'horloge et biais gyro ; la translation vient du plan mécanique.
 
 **Passer sur un vrai banc** : `docs/DU-SIMULE-AU-REEL.md` dit ce qui est simulé, les problèmes réels et leurs parades, le plan de mise en service (installation, fonctionnement, performance, production, changement) et les cinq étapes pour brancher une vraie caméra.
 

@@ -77,32 +77,32 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 </head>
 <body>
 <div class="bar"><div class="wrap"><span><span class="dot"></span><b class="y">CAMERA-EOL</b></span><span class="s">banc de fin de ligne · modules caméra de navigation</span>
-<nav><a href="#pourquoi">Pourquoi</a><a href="#station">La station</a><a href="#preuves">Preuves</a><a href="#limites">Limites</a><a href="cellule.html">Sur la vraie ligne</a><a href="demarrer.html">Démarrer en vrai</a><a class="cta" href="station.html">▶ Station en marche</a></nav></div></div>
+<nav><a href="#pourquoi">Contexte</a><a href="#station">La station</a><a href="#preuves">Validation</a><a href="#limites">Limites</a><a href="cellule.html">Cellule robot</a><a href="demarrer.html">Mise en œuvre</a><a class="cta" href="station.html">▶ Station en marche</a></nav></div></div>
 
 <header class="hero"><div class="wrap">
  <div>
   <div class="kick">Modules caméra · navigation sans GPS · fin de ligne</div>
-  <h1>Une caméra mal calibrée fait viser le drone à côté.</h1>
-  <p class="lead">Quand le GPS est brouillé, le drone se repère avec sa caméra et sa centrale inertielle. Les deux ne valent que ce que vaut leur calibration. Ce banc la mesure sur chaque module, la juge, l'écrit dans le module et le trace dans un certificat, avec son empreinte sha256.</p>
+  <h1>Calibration de fin de ligne des modules caméra.</h1>
+  <p class="lead">En navigation sans GNSS, la précision de l'estimation visuelle-inertielle dépend de la calibration caméra et caméra-IMU de chaque module. Ce banc mesure ces paramètres, applique les critères d'acceptation, écrit la calibration dans le module et l'enregistre dans un certificat (empreinte sha256). Démonstrateur logiciel : modules et cellule simulés, voir les limites en section 04.</p>
   <div class="nums">
-   <div>13/13<small>défauts cachés à l'aveugle, tous rejetés</small></div>
-   <div>0<small>bon module rejeté sur 37</small></div>
+   <div>13/13<small>modules à défaut injecté rejetés (essai à l'aveugle)</small></div>
+   <div>0<small>faux rejet sur 37 modules conformes</small></div>
    <div>39&nbsp;s<small>de cycle par module sur le banc simulé (62&nbsp;s estimés sur un vrai UR5e)</small></div>
   </div>
   <div class="foot">Lot de démonstration de 50 modules simulés · vérité scellée (sha256) avant le premier verdict</div>
-  <div class="btns"><a class="btn k" href="station.html">▶ Voir la station tourner</a><a class="btn" href="cellule.html">Sur la vraie ligne</a><a class="btn" href="demarrer.html">Démarrer en vrai : matériel chiffré</a><a class="btn" href="vitrine/index.html">Tableau de bord ingénieur</a></div>
+  <div class="btns"><a class="btn k" href="station.html">▶ Station en marche</a><a class="btn" href="cellule.html">Cellule robot</a><a class="btn" href="demarrer.html">Mise en œuvre : matériel et essais</a><a class="btn" href="vitrine/index.html">Tableau de bord ingénieur</a></div>
  </div>
  <figure><img src="media/cell-wide-960.jpg" srcset="media/cell-wide-960.jpg 960w, media/cell-wide.jpg 1920w" sizes="(max-width:900px) 100vw, 600px" alt="Cellule de calibration : bras UR5e portant un module caméra devant une mire ChArUco, grillage de protection, plateau de modules en attente">
  <figcaption>Rendu photoréaliste (Blender, Cycles) · bras UR5e, modèle officiel · mire ChArUco 11×8</figcaption></figure>
 </div></header>
 
 <section id="pourquoi"><div class="wrap">
- <div class="lab">01 · Pourquoi ça compte sans GPS</div>
- <h2>Sans satellites, la position vient de ce que voit la caméra et de ce que sent l'IMU.</h2>
+ <div class="lab">01 · Contexte</div>
+ <h2>Sans GNSS, la position repose sur la caméra et l'IMU.</h2>
  <div class="chain">
   <div><b>1 · Brouillage</b>Le GNSS est brouillé ou leurré. Le drone ne peut plus croire sa position satellite.</div>
   <div><b>2 · Odométrie visuelle-inertielle</b>La caméra suit des points du décor, le gyroscope et l'accéléromètre mesurent le mouvement du corps. Un filtre fusionne les deux.</div>
-  <div><b>3 · Ce qui décide de la dérive</b>Comment la lentille déforme l'image (intrinsèques), et comment la caméra est tournée et synchronisée par rapport à l'IMU (extrinsèques, décalage d'horloge).</div>
+  <div><b>3 · Ce qui conditionne la dérive</b>Comment la lentille déforme l'image (intrinsèques), et comment la caméra est tournée et synchronisée par rapport à l'IMU (extrinsèques, décalage d'horloge).</div>
  </div>
  <blockquote>« navigation resilient to GNSS degradation, jamming and spoofing »<br><span class="s">— offre Navigation Engineer, Harmattan AI</span></blockquote>
  <div class="play">
@@ -125,7 +125,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 
 <section id="station"><div class="wrap">
  <div class="lab">02 · La station</div>
- <h2>Un bras UR5e présente chaque module à une mire. Le logiciel mesure, juge, écrit.</h2>
+ <h2>Séquence de test : un UR5e présente le module à une mire ChArUco.</h2>
  <p class="big">La cellule est rendue en photoréaliste dans Blender, à partir du modèle officiel du UR5e (MuJoCo Menagerie). Chaque mouvement vient de la cinématique réelle du bras, calculée pour les 21 poses que la station demande. Les images que le module « voit » sont rendues depuis sa position exacte, puis passent par son objectif et son capteur, et sont lues par le vrai logiciel de la station.</p>
  <div class="gal">
   <figure><img loading="lazy" src="media/cell-wide-960.jpg" srcset="media/cell-wide-960.jpg 960w, media/cell-wide.jpg 1920w" sizes="(max-width:900px) 100vw, 800px" alt="Vue d'ensemble de la cellule"><figcaption>La cellule · bras, mire, plateau du lot</figcaption></figure>
@@ -142,14 +142,14 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
  </div>
  <div class="seen">
   <figure style="margin:0"><img loading="lazy" src="media/module-view.jpg" alt="Image vue par le module : mire ChArUco, coins détectés en jaune"><figcaption class="mono s" style="font-size:12px;margin-top:8px">Ce que voit le module · objectif grand angle 108° · <span class="y" data-k="seen_corners">—</span> coins lus par la station</figcaption></figure>
-  <div><div class="lab">Ce qu'on voit là</div><p class="big" style="font-size:17px">Le grillage courbé, c'est la distorsion de l'objectif : exactement ce que la station doit mesurer. Le capteur ajoute son bruit, son flou et l'assombrissement des coins. Le logiciel ne connaît rien de tout ça : il ne reçoit que l'image en 8 bits, comme sur un vrai banc.</p>
-  <a class="btn" style="border-color:var(--y);color:var(--y);margin-top:10px" href="station.html">▶ Voir les 21 prises s'enchaîner</a></div>
+  <div><div class="lab">Lecture de l'image</div><p class="big" style="font-size:17px">La courbure des lignes est la distorsion de l'objectif, que la station estime. Le modèle de capteur ajoute bruit, flou et vignetage. Le logiciel de station n'a accès qu'à l'image 8 bits, comme sur un banc réel.</p>
+  <a class="btn" style="border-color:var(--y);color:var(--y);margin-top:10px" href="station.html">▶ Les 21 prises en séquence</a></div>
  </div>
 </div></section>
 
 <section id="preuves"><div class="wrap">
- <div class="lab">03 · Les preuves</div>
- <h2>Chaque chiffre se compare à une vérité que le logiciel n'a jamais vue.</h2>
+ <div class="lab">03 · Validation</div>
+ <h2>Chaque mesure est comparée à une vérité terrain inaccessible au logiciel de station.</h2>
  <div class="proof">
   <div class="card"><h3>Sur images photoréalistes</h3><div class="s" style="margin-bottom:10px">module PR-0001 · vérité tirée au hasard, cachée à la station</div>
    <table id="tcheck"><tr><th></th><th>vérité</th><th>mesuré</th><th>écart</th></tr></table>
@@ -157,29 +157,29 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
   <div class="card"><h3>Caméra-IMU</h3><div class="s" style="margin-bottom:10px">même module · 10 s d'excitation par le bras · gyroscope simulé</div>
    <table id="timu"></table>
    <div class="note">La translation caméra-IMU n'est pas estimée (il faut l'accéléromètre et une trajectoire continue, comme Kalibr) : elle vient du plan mécanique.</div></div>
-  <div class="card"><h3>Lot de 50 modules, à l'aveugle</h3><div class="s" style="margin-bottom:10px">13 modules piégés : focale, centre, distorsion, netteté, taches, pixels chauds…</div>
+  <div class="card"><h3>Lot de 50 modules, à l'aveugle</h3><div class="s" style="margin-bottom:10px">13 modules à défaut injecté : focale, centre, distorsion, netteté, taches, pixels chauds…</div>
    <table id="tlot"></table>
-   <div class="note">Et le code lui-même : 18 erreurs plantées une à une dans une copie, les 18 font échouer un test.</div></div>
+   <div class="note">Test de mutation : 18 erreurs injectées une à une dans une copie du code, toutes détectées par la suite de tests.</div></div>
  </div>
 </div></section>
 
 <section id="limites"><div class="wrap">
- <div class="lab">04 · Ce que ce n'est pas</div>
- <h2>Une démo honnête dit où elle s'arrête.</h2>
+ <div class="lab">04 · Limites</div>
+ <h2>Périmètre et limites connues.</h2>
  <ul class="limits">
   <li><b>Pas un vrai module de drone.</b> Les modules sont simulés ; le logiciel, lui, est celui qui tournerait sur un vrai banc (mêmes interfaces pour caméra, bras et éclairage).</li>
-  <li><b>Pas encore sur un vrai robot.</b> Les pilotes UR5e (RTDE), caméra industrielle (GenICam), éclairage et EEPROM sont écrits et testés contre des faux matériels ; la mise en service et l'axe optique sont prouvés sur une cellule simulée. Voir <a href="cellule.html">Sur la vraie ligne</a>, et <a href="demarrer.html">Démarrer en vrai</a> pour le matériel chiffré et le plan d'essais.</li>
+  <li><b>Pas encore sur un vrai robot.</b> Les pilotes UR5e (RTDE), caméra industrielle (GenICam), éclairage et EEPROM sont écrits et testés contre des faux matériels ; la mise en service et l'axe optique sont prouvés sur une cellule simulée. Voir <a href="cellule.html">Cellule robot</a>, et <a href="demarrer.html">Mise en œuvre</a> pour le matériel chiffré et le plan d'essais.</li>
   <li><b>Le champ plat reste analytique.</b> Pas de panneau lumineux modélisé dans Blender.</li>
   <li><b>L'IMU est simulé</b> (bruit de type BMI088, biais, décalage d'horloge). Pas d'accéléromètre, pas de facteur d'échelle gyro.</li>
   <li><b>Translation caméra-IMU non mesurée</b> : prise sur le plan mécanique.</li>
   <li><b>Un seul module photoréaliste</b> ; le lot de 50 passe par le moteur de rendu interne, plus simple.</li>
   <li><b>Pas de multi-caméra</b> : la rotation entre deux caméras d'un même drone se mesurerait avec la même mire, vue par les deux. C'est l'étape suivante.</li>
-  <li><b>Le reflet du panneau LED</b> a coûté 3 vues sur 21 : sur une vraie cellule, diffuseur ou panneau incliné. La station l'a vu ; elle n'a pas inventé de vue.</li>
+  <li><b>Le reflet du panneau LED</b> a coûté 3 vues sur 21 : sur une vraie cellule, diffuseur ou panneau incliné. La station a écarté ces vues au contrôle de saturation, sans les remplacer.</li>
   <li><b>Essai sur une vraie caméra</b> : le même logiciel tourne avec une webcam USB (procédure fournie), pas encore avec un module de drone.</li>
  </ul>
 </div></section>
 
-<div class="end"><div class="wrap"><h2>Regarder la station traiter un module, prise par prise.</h2><div class="btns" style="margin:0"><a class="btn k" href="station.html">▶ Station en marche</a><a class="btn" href="cellule.html">Sur la vraie ligne</a><a class="btn" href="vitrine/index.html">Tableau de bord ingénieur</a></div></div></div>
+<div class="end"><div class="wrap"><h2>Rejeu complet d'un module.</h2><div class="btns" style="margin:0"><a class="btn k" href="station.html">▶ Station en marche</a><a class="btn" href="cellule.html">Cellule robot</a><a class="btn" href="vitrine/index.html">Tableau de bord ingénieur</a></div></div></div>
 <footer><div class="wrap">Démo construite par Kévin Rambaud · logiciel Python et OpenCV, rendu Blender Cycles · bras UR5e : modèle MuJoCo Menagerie (BSD) · éclairage : Poly Haven (CC0)</div></footer>
 
 <script src="media/station.js"></script>
@@ -205,7 +205,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
   for(const [a,b] of rows){const r=ti.insertRow();r.innerHTML=`<td>${a}</td><td class="y">${b}</td>`;}}
  else ti.innerHTML='<tr><td class="s">calcul en cours</td></tr>';
  const L=S.lot.summary, tl=document.getElementById('tlot');
- for(const [a,b] of [['modules',L.n],['conformes',L.pass],['rejetés',L.fail+' (13 piégés)'],['bons modules rejetés','0'],['cycle moyen',fr(L.cycle_mean_s.toFixed(1))+' s']]){const r=tl.insertRow();r.innerHTML=`<td>${a}</td><td class="y">${b}</td>`;}
+ for(const [a,b] of [['modules',L.n],['conformes',L.pass],['rejetés',L.fail+' (13 défauts injectés)'],['bons modules rejetés','0'],['cycle moyen',fr(L.cycle_mean_s.toFixed(1))+' s']]){const r=tl.insertRow();r.innerHTML=`<td>${a}</td><td class="y">${b}</td>`;}
 })();
 </script>
 </body>

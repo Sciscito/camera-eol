@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Démarrer en vrai · matériel chiffré, paliers, plan d'essais</title>
+<title>Mise en œuvre · matériel, paliers, plan d'essais</title>
 <meta name="claude:search" content="Page jaune et noire qui dit comment passer de la station de calibration caméra simulée à un vrai banc : trois paliers (banc de table, cellule pilote UR5e, ligne), nomenclature chiffrée avec prix relevés chez des revendeurs et sources, plan d'essais réel avec commandes et critères d'acceptation, questions à poser avant d'acheter, risques et parades.">
 <style>
 
@@ -126,13 +126,13 @@ details.tr .body .ok{color:var(--g)}
 </head>
 <body>
 <div class="bar"><div class="wrap"><span><span class="dot"></span><b class="y">CAMERA-EOL</b></span><span class="s">de la démo à la ligne</span>
-<nav><a href="index.html">Récit</a><a href="station.html">Station en marche</a><a href="cellule.html">Sur la vraie ligne</a><a class="on" href="demarrer.html">Démarrer en vrai</a></nav></div></div>
+<nav><a href="index.html">Vue d'ensemble</a><a href="station.html">Station en marche</a><a href="cellule.html">Cellule robot</a><a class="on" href="demarrer.html">Mise en œuvre</a></nav></div></div>
 
 <header class="hero"><div class="wrap">
   <div>
     <div class="kick">Matériel chiffré · paliers · plan d'essais</div>
-    <h1>Lundi, on peut commencer pour le prix d'une caméra.</h1>
-    <p class="lead">Le code existe et il est testé. Ce qui reste, c'est le réel. Cette page dit quoi acheter, combien ça coûte chez des revendeurs, dans quel ordre, et quel essai dit à chaque étape si on peut passer à la suivante. Chaque palier prouve quelque chose avant qu'on dépense pour le suivant.</p>
+    <h1>Trois paliers, chacun validé par des essais.</h1>
+    <p class="lead">Le logiciel est écrit et testé en simulation ; il n'a pas encore tourné sur du matériel. Cette page propose un ordre de mise en œuvre, la nomenclature avec les prix publics relevés et leurs sources, et les essais qui conditionnent le passage d'un palier au suivant. C'est une proposition, à ajuster au matériel et aux exigences réels.</p>
     <div class="nums">
       <div id="hN0">55 $<small>palier 0 : caméra d'essai au format du module, mire imprimée</small></div>
       <div id="hN1">≈ 21 k€<small>palier 1 : cellule pilote, UR5e d'occasion, hors mécanique sur devis</small></div>
@@ -168,28 +168,28 @@ details.tr .body .ok{color:var(--g)}
 
 <section id="paliers"><div class="wrap">
   <div class="lab">1 · Trois paliers</div>
-  <h2>Ne pas acheter un robot pour découvrir que la mire est voilée.</h2>
-  <p class="big">Chaque palier lève un risque précis, avec le moins d'argent possible. Le même code tourne aux trois : seuls les pilotes changent (main, robot, ligne).</p>
+  <h2>Chaque palier lève un risque avant l'investissement suivant.</h2>
+  <p class="big">Le même logiciel tourne aux trois paliers ; seuls les pilotes changent (pose manuelle, robot, ligne).</p>
   <div class="pal">
     <div class="panel">
-      <div class="lab">Palier 0 · cette semaine</div>
-      <h3>Banc de table</h3>
+      <div class="lab">Palier 0 · banc de table</div>
+      <h3>Calcul validé sur capteur réel</h3>
       <div class="cost">55 $</div>
-      <ul><li>Caméra USB OV9281 : 1280 × 800, monochrome, obturation globale, le format du module simulé</li><li>Mire ChArUco A3 sortie par <code class="y">cameraeol board</code>, collée sur une plaque plane</li><li>Le PC existant</li><li>Ou directement un vrai module de production, s'il en existe un de rebut</li></ul>
-      <div class="gate"><b>Sortie : essais E1 à E4</b>La station calibre une vraie caméra, la juge, et retrouve la même focale à 10 reprises. On sait alors que le calcul tient hors simulation.</div>
+      <ul><li>Caméra USB OV9281 : 1280 × 800, monochrome, obturation globale, le format du module simulé</li><li>Mire ChArUco A3 sortie par <code class="y">cameraeol board</code>, collée sur une plaque plane</li><li>Un PC de bureau</li><li>Ou directement un vrai module de production, s'il en existe un de rebut</li></ul>
+      <div class="gate"><b>Sortie : essais E1 à E4</b>Calibration et verdict sur une caméra réelle, répétabilité de la focale sur 10 calibrations : valide le calcul hors simulation.</div>
     </div>
     <div class="panel">
       <div class="lab">Palier 1 · cellule pilote</div>
-      <h3>Un UR5e, un nid, une mire</h3>
+      <h3>Cellule pilote</h3>
       <div class="cost">≈ 21 k€</div>
       <ul><li>UR5e d'occasion (ou neuf, ≈ 30 k€)</li><li>Panneau lumineux uniforme et son contrôleur</li><li>Adaptateur USB-I2C pour l'EEPROM</li><li>Nid usiné, pied de mire, mire rigide de production : sur devis</li></ul>
       <div class="gate"><b>Sortie : essais E5 à E11</b>Plan vérifié, robot mis en service deux fois, Cg et Cgk ≥ 1,33 sur 25 passages, lot pilote trié sans rejeter un seul bon module.</div>
     </div>
     <div class="panel">
       <div class="lab">Palier 2 · ligne</div>
-      <h3>Ce qui fait passer à l'échelle</h3>
+      <h3>Industrialisation</h3>
       <div class="cost">≈ 6 k€</div>
-      <ul><li>Magnétomètre de référence (fluxgate) pour mesurer le champ du site et de la bride</li><li>Charte et logiciel MTF du marché, une fois, pour corréler notre mesure ISO 12233</li><li>Base de données de production (logiciel, pas de matériel)</li></ul>
+      <ul><li>Magnétomètre de référence (fluxgate) pour mesurer le champ du site et de la bride</li><li>Charte et logiciel MTF de référence, pour une corrélation unique de la mesure ISO 12233</li><li>Base de données de production (logiciel, pas de matériel)</li></ul>
       <div class="gate"><b>Sortie : essais E12 à E14</b>Magnétomètre calibré sur le vrai champ, netteté corrélée à l'outil de référence, calibration confirmée en vol.</div>
     </div>
   </div>
@@ -197,7 +197,7 @@ details.tr .body .ok{color:var(--g)}
 
 <section id="materiel"><div class="wrap">
   <div class="lab">2 · Nomenclature chiffrée</div>
-  <h2>Ce qu'il faut acheter, avec le prix affiché et la page d'où il vient.</h2>
+  <h2>Nomenclature, prix publics et sources.</h2>
   <p class="big">Prix hors taxes, tels qu'affichés par des revendeurs, relevés le 11 décembre 2026. Un distributeur fait un devis, souvent plus bas. Ce qui n'a pas de prix public est marqué « devis » : rien n'est estimé à la place.</p>
   <div class="tog" role="group" aria-label="Palier affiché" style="margin-top:24px">
     <button data-p="all" class="on" aria-pressed="true">Tout</button><button data-p="0" aria-pressed="false">Palier 0</button><button data-p="1" aria-pressed="false">Palier 1</button><button data-p="2" aria-pressed="false">Palier 2</button>
@@ -212,42 +212,42 @@ details.tr .body .ok{color:var(--g)}
 
 <section id="essais"><div class="wrap">
   <div class="lab">3 · Plan d'essais réel</div>
-  <h2>14 essais. Chacun a une commande, un critère, et ce qu'on fait s'il rate.</h2>
+  <h2>Plan d'essais : commande, critère d'acceptation, action en cas d'échec.</h2>
   <p class="big">Les critères viennent du fichier produit (<code class="y">config/products/cam-nav-a.toml</code>) et de la pratique des études de capabilité. Les durées sont des estimations, pas des mesures. Cliquer un essai pour le détail.</p>
   <div class="trials" id="trials"></div>
 </div></section>
 
 <section id="questions"><div class="wrap">
-  <div class="lab">4 · Avant d'acheter quoi que ce soit</div>
-  <h2>Six questions dont les réponses changent la nomenclature.</h2>
+  <div class="lab">4 · Points à clarifier</div>
+  <h2>Six questions dont la réponse modifie la nomenclature.</h2>
   <div class="asks">
     <div><b>Quel capteur, quel objectif, quel champ ?</b>Au-delà d'environ 120° de champ horizontal, il faut le modèle fisheye, et une mire plus grande ou plus proche.</div>
     <div><b>Où va la calibration ?</b>EEPROM I2C sur le module, mémoire du calculateur, ou fichier côté drone : l'adaptateur I2C n'est utile que dans le premier cas.</div>
-    <div><b>Quelle interface caméra en production ?</b>MIPI derrière un calculateur compagnon, USB3 Vision, GigE : le pilote est écrit pour les trois, le câblage du nid change.</div>
-    <div><b>Que tolère le filtre de navigation ?</b>Les limites actuelles sont plausibles, pas les vôtres. L'erreur de rayon admissible fixe toutes les autres.</div>
+    <div><b>Quelle interface caméra en production ?</b>GigE et USB3 Vision passent par le pilote GenICam, l'USB UVC par le pilote UVC. Une caméra MIPI derrière un calculateur compagnon demande un pilote de plus. Le câblage du nid change dans tous les cas.</div>
+    <div><b>Que tolère le filtre de navigation ?</b>Les limites actuelles sont des hypothèses. Elles doivent découler du budget d'erreur du filtre : l'erreur de direction admissible fixe les autres.</div>
     <div><b>Quelle cadence, combien de modules par jour ?</b>62 s de robot par module estimés sur UR5e, soit au plus 58 modules à l'heure, plus le temps de chargement. Au-delà, deux nids ou deux cellules.</div>
     <div><b>Un robot existe-t-il déjà sur place ?</b>Tout UR e-Series convient. Sinon l'occasion divise le coût du palier 1 par environ 1,5.</div>
   </div>
 </div></section>
 
 <section id="risques"><div class="wrap">
-  <div class="lab">5 · Ce qui peut mal tourner, et ce qui est déjà prévu</div>
-  <h2>Les pièges connus d'un vrai banc, avec la parade et l'essai qui la vérifie.</h2>
+  <div class="lab">5 · Risques</div>
+  <h2>Risques identifiés, mesure prévue, essai de vérification.</h2>
   <div class="panel scroll" style="margin-top:26px"><table class="bom">
-    <tr><th>Risque</th><th>Parade déjà dans le code ou le plan</th><th>Vérifié par</th></tr>
+    <tr><th>Risque</th><th>Mesure prévue</th><th>Vérifié par</th></tr>
     <tr><td>Mire voilée ou mal imprimée</td><td>Mesure au pied à coulisse et de la flèche avant tout ; le budget d'erreur montre qu'1 mm de voile multiplie l'erreur par 11</td><td class="n">E1</td></tr>
     <tr><td>Reflet du panneau sur la mire inclinée</td><td>Vue refusée par la station (saturation) ; panneau incliné ou diffuseur, vu sur le rendu photoréaliste</td><td class="n">E6, E7</td></tr>
     <tr><td>Robot moins précis que sa CAO</td><td>Mise en service sur 17 vues, résidu par vue ; refaite deux fois pour mesurer sa vraie dispersion</td><td class="n">E7</td></tr>
-    <tr><td>Le moyen de mesure bouge plus que les pièces</td><td>Étude type 1 avant toute pièce ; étalon à chaque prise de poste, station fermée s'il dérive</td><td class="n">E8, E9</td></tr>
+    <tr><td>Dispersion du moyen de mesure supérieure à celle des pièces</td><td>Étude type 1 avant toute pièce ; étalon à chaque prise de poste, station fermée s'il dérive</td><td class="n">E8, E9</td></tr>
     <tr><td>Bon module rejeté, mauvais module accepté</td><td>Lot pilote à l'aveugle avec défauts réels plantés, comme dans la simulation</td><td class="n">E10</td></tr>
     <tr><td>Champ magnétique du robot dans la calibration</td><td>Champ de la bride mesuré à la mise en service et retiré ; moteurs de la base tenus à distance</td><td class="n">E12</td></tr>
-    <tr><td>Notre netteté ne parle pas la langue du fournisseur</td><td>MTF50 par la méthode du bord incliné (ISO 12233), déjà dans le code, corrélée une fois à l'outil du marché</td><td class="n">E13</td></tr>
+    <tr><td>Mesure de netteté non corrélée à celle du fournisseur d'optique</td><td>MTF50 par la méthode du bord incliné (ISO 12233), déjà dans le code, corrélée une fois à l'outil du marché</td><td class="n">E13</td></tr>
     <tr><td>Focale qui bouge avec la température</td><td>Hors banc : vérification sur échantillon en étuve, pas sur chaque module</td><td class="n">plus tard</td></tr>
     <tr><td>Sécurité de la cellule</td><td>Cobot, mais l'application doit passer son analyse de risques (outil, nid, vitesses) avant la production</td><td class="n">avant E8</td></tr>
   </table></div>
 </div></section>
 
-<div class="end"><div class="wrap"><h2>Le code attend le matériel. Le palier 0 tient sur un bureau.</h2><a class="btn" href="cellule.html">Voir la cellule simulée →</a></div></div>
+<div class="end"><div class="wrap"><h2>Première étape proposée : palier 0, essais E1 à E4.</h2><a class="btn" href="cellule.html">Cellule robot simulée →</a></div></div>
 <footer><div class="wrap">Prix relevés le 11/12/2026 sur les pages citées, hors taxes, à revérifier le jour de l'achat. Commandes : <span class="y">python -m cameraeol --help</span>. Détail de l'installation : <span class="y">docs/PRODUCTION.md</span>.</div></footer>
 
 <script>
@@ -307,20 +307,20 @@ $("copyBom").onclick = e => {
 draw();
 
 const TR = [
- {id:"E1", p:0, t:"La mire est-elle juste ?", d:"30 min", cmd:"python -m cameraeol board --out mire.png", crit:"10 cases = 300,0 mm au pied à coulisse, dans les deux sens. Flèche mesurée à la règle de précision et notée.", ko:"Réimprimer sans « ajuster à la page », ou changer de support. Une mire fausse passe pour de la distorsion : rien d'autre ne vaut tant qu'E1 n'est pas vert."},
- {id:"E2", p:0, t:"Première calibration d'une vraie caméra", d:"1 h", cmd:"python -m cameraeol live --serial ESSAI-001 --out runs/essai", crit:"Validité verte : reprojection ≤ 0,20 px, vues de contrôle jamais vues par le calcul ≤ 0,25 px, couverture de l'image ≥ 70 %, incertitude de focale ≤ 0,6 px.", ko:"Le rapport dit quelle vue ou quelle zone manque. Le verdict produit peut être rouge à juste titre : l'objectif d'essai n'est pas celui du module, il faut son propre fichier produit."},
- {id:"E3", p:0, t:"Champ plat sur la vraie caméra", d:"30 min", cmd:"python -m cameraeol live … (étape champ plat, la station demande le panneau)", crit:"Au palier 0, un écran blanc derrière un diffuseur suffit pour voir les taches ; son uniformité n'est pas garantie. Niveau du panneau entre 60 et 200 niveaux de gris, éclairement des coins ≥ 42 % du centre, pixels chauds ≤ 25, aucune tache.", ko:"Niveau hors fenêtre : la mesure est refusée, pas le module. Régler l'exposition ou le panneau."},
- {id:"E4", p:0, t:"La main tremble-t-elle plus que la caméra ?", d:"2 h", cmd:"10 fois E2 sur la même caméra", crit:"Dispersion de la focale et du centre optique sur 10 calibrations, comparée à l'incertitude annoncée par le calcul.", ko:"Si la dispersion dépasse largement l'incertitude annoncée, c'est la pose à la main qui domine : c'est l'argument chiffré pour le robot."},
- {id:"E5", p:1, t:"Le plan de 21 vues passe-t-il dans la vraie cellule ?", d:"1 h, sans robot", cmd:"python -m cameraeol cell check-plan", crit:"21 vues sur 21 atteignables, distance au banc respectée pendant tout le trajet, marge aux singularités.", ko:"Une vue refusée bloque tout : déplacer le pied de mire dans la CAO, ou changer la vue."},
- {id:"E6", p:1, t:"Répétition à blanc avec les vrais pilotes", d:"1 h", cmd:"python -m cameraeol cell dry-run", crit:"La séquence complète tourne, tous les pilotes répondent, aucune vue refusée pour une raison inattendue.", ko:"Le journal dit quel pilote ou quelle vue. On corrige avant de toucher une pièce."},
+ {id:"E1", p:0, t:"Contrôle dimensionnel de la mire", d:"30 min", cmd:"python -m cameraeol board --out mire.png", crit:"10 cases = 300,0 mm au pied à coulisse, dans les deux sens. Flèche mesurée à la règle de précision et notée.", ko:"Réimprimer sans « ajuster à la page », ou changer de support. Une erreur d'échelle de la mire est absorbée par la focale et la distorsion : E1 conditionne tous les autres essais."},
+ {id:"E2", p:0, t:"Première calibration sur caméra réelle", d:"1 h", cmd:"python -m cameraeol live --serial ESSAI-001 --out runs/essai", crit:"Validité verte : reprojection ≤ 0,20 px, vues de contrôle jamais vues par le calcul ≤ 0,25 px, couverture de l'image ≥ 70 %, incertitude de focale ≤ 0,6 px.", ko:"Le rapport dit quelle vue ou quelle zone manque. Le verdict produit peut être rouge à juste titre : l'objectif d'essai n'est pas celui du module, il faut son propre fichier produit."},
+ {id:"E3", p:0, t:"Champ plat sur caméra réelle", d:"30 min", cmd:"python -m cameraeol live … (étape champ plat, la station demande le panneau)", crit:"Au palier 0, un écran blanc derrière un diffuseur suffit pour voir les taches ; son uniformité n'est pas garantie. Niveau du panneau entre 60 et 200 niveaux de gris, éclairement des coins ≥ 42 % du centre, pixels chauds ≤ 25, aucune tache.", ko:"Niveau hors fenêtre : la mesure est refusée, pas le module. Régler l'exposition ou le panneau."},
+ {id:"E4", p:0, t:"Répétabilité en pose manuelle", d:"2 h", cmd:"10 fois E2 sur la même caméra", crit:"Dispersion de la focale et du centre optique sur 10 calibrations, comparée à l'incertitude annoncée par le calcul.", ko:"Si la dispersion dépasse largement l'incertitude annoncée, la pose manuelle domine l'erreur, ce qui justifie chiffres à l'appui le passage au robot."},
+ {id:"E5", p:1, t:"Atteignabilité du plan de 21 vues dans la cellule", d:"1 h, sans robot", cmd:"python -m cameraeol cell check-plan", crit:"21 vues sur 21 atteignables, distance au banc respectée pendant tout le trajet, marge aux singularités.", ko:"Une vue refusée bloque tout : déplacer le pied de mire dans la CAO, ou changer la vue."},
+ {id:"E6", p:1, t:"Répétition à blanc avec les pilotes réels", d:"1 h", cmd:"python -m cameraeol cell dry-run", crit:"La séquence complète tourne, tous les pilotes répondent, aucune vue refusée pour une raison inattendue.", ko:"Le journal dit quel pilote ou quelle vue. On corrige avant de toucher une pièce."},
  {id:"E7", p:1, t:"Mise en service du robot, deux fois", d:"½ journée", cmd:"python -m cameraeol cell commission  (×2)", crit:"Résidu par vue homogène ; l'écart entre les deux mises en service donne la vraie dispersion caméra-bride, à comparer aux 0,074 mm de la simulation.", ko:"Une vue isolée avec gros résidu désigne une pose robot. Un écart large entre les deux : jeu dans le nid ou le pied."},
- {id:"E8", p:1, t:"Étude de capabilité type 1", d:"1 journée", cmd:"25 × python -m cameraeol cell run, même module", crit:"Cg et Cgk ≥ 1,33 sur focales et centre optique. En simulation : Cg 4,1 à 15,7.", ko:"Le moyen de mesure n'a pas le droit de juger une pièce tant que ce n'est pas vert. Chercher ce qui bouge : nid, pied, lumière, température."},
- {id:"E9", p:1, t:"L'étalon à chaque prise de poste", d:"5 min par jour", cmd:"python -m cameraeol demarrer", crit:"Module étalon retrouvé dans ses limites ; sinon la station reste fermée.", ko:"Dérive : refaire la mise en service. La station refuse d'elle-même de tourner sur une mise en service plus vieille que la cellule."},
- {id:"E10", p:1, t:"Lot pilote à l'aveugle, avec vrais défauts", d:"2 jours", cmd:"30 modules dont des défauts plantés par quelqu'un d'autre", crit:"Zéro bon module rejeté ; chaque défaut planté trouvé, pour la bonne raison (poussière, objectif desserré, vis aimantée, mire déplacée).", ko:"Chaque erreur de tri devient un test qui échoue, puis une correction. La simulation l'a fait sur 13 défauts ; ici, ce sont les vrais."},
- {id:"E11", p:1, t:"Caméra-IMU sur la cellule", d:"½ journée", cmd:"python -m cameraeol cell excite  puis  python -m cameraeol camimu <enregistrement>", crit:"Rotation caméra-IMU, décalage d'horloge et biais gyro dans leurs limites, avec incertitudes ; bloc Kalibr écrit.", ko:"Excitation insuffisante détectée avant l'enregistrement ; refaire le mouvement."},
- {id:"E12", p:2, t:"Magnétomètre sur le vrai champ", d:"½ journée", cmd:"python -m cameraeol mag  (champ du site et de la bride mesurés au fluxgate)", crit:"Champ de la bride mesuré et retiré ; couverture ≥ 0,08 ; erreur de cap au 95e centile ≤ 1°.", ko:"Cap hors limite avec un résidu faible : la bride ou un moteur du bras pollue. Rallonge amagnétique ou module de référence."},
- {id:"E13", p:2, t:"Notre netteté contre l'outil du marché, puis le réglage", d:"1 journée", cmd:"python -m cameraeol focus sur 10 modules, puis Imatest sur la charte SFRplus", crit:"MTF50 de la station et MTF50 de référence d'accord à 5 % près, sur au moins 10 modules dont des flous. Chaque consigne de réglage appliquée ramène le module dans la tolérance de 5 µm.", ko:"Écart systématique : corriger notre mesure. Consigne fausse : mesurer l'ouverture réelle de l'objectif sur le module de référence."},
- {id:"E14", p:2, t:"La calibration tient-elle en vol ?", d:"avec l'équipe navigation", cmd:"vols avec calibration de station contre calibration par défaut", crit:"Dérive de navigation visuelle plus faible avec la calibration de station. C'est le seul critère qui compte au final.", ko:"Remonter au budget d'erreur : quelle source domine en vol."},
+ {id:"E8", p:1, t:"Étude de capabilité type 1", d:"1 journée", cmd:"25 × python -m cameraeol cell run, même module", crit:"Cg et Cgk ≥ 1,33 sur focales et centre optique. En simulation : Cg 4,1 à 15,7.", ko:"Pas de verdict sur pièce tant que le moyen n'est pas capable. Chercher ce qui bouge : nid, pied, lumière, température."},
+ {id:"E9", p:1, t:"Contrôle étalon à chaque prise de poste", d:"5 min par jour", cmd:"python -m cameraeol demarrer", crit:"Module étalon retrouvé dans ses limites ; sinon la station reste fermée.", ko:"Dérive : refaire la mise en service. La station refuse d'elle-même de tourner sur une mise en service plus vieille que la cellule."},
+ {id:"E10", p:1, t:"Lot pilote à l'aveugle, défauts réels", d:"2 jours", cmd:"30 modules, défauts introduits par une autre personne", crit:"Zéro bon module rejeté ; chaque défaut introduit détecté, pour la bonne raison (poussière, objectif desserré, vis aimantée, mire déplacée).", ko:"Chaque erreur de tri devient un test qui échoue, puis une correction. Même protocole qu'en simulation (13 défauts), sur défauts réels."},
+ {id:"E11", p:1, t:"Calibration caméra-IMU sur cellule", d:"½ journée", cmd:"python -m cameraeol cell excite  puis  python -m cameraeol camimu <enregistrement>", crit:"Rotation caméra-IMU, décalage d'horloge et biais gyro dans leurs limites, avec incertitudes ; bloc Kalibr écrit.", ko:"Excitation insuffisante détectée avant l'enregistrement ; refaire le mouvement."},
+ {id:"E12", p:2, t:"Magnétomètre sous champ réel", d:"½ journée", cmd:"python -m cameraeol mag  (champ du site et de la bride mesurés au fluxgate)", crit:"Champ de la bride mesuré et retiré ; couverture ≥ 0,08 ; erreur de cap au 95e centile ≤ 1°.", ko:"Cap hors limite avec un résidu faible : la bride ou un moteur du bras perturbe la mesure. Rallonge amagnétique ou module de référence."},
+ {id:"E13", p:2, t:"Corrélation MTF avec l'outil de référence, puis réglage", d:"1 journée", cmd:"python -m cameraeol focus sur 10 modules, puis Imatest sur la charte SFRplus", crit:"MTF50 de la station et MTF50 de référence d'accord à 5 % près, sur au moins 10 modules dont des flous. Chaque consigne de réglage appliquée ramène le module dans la tolérance de 5 µm.", ko:"Écart systématique : corriger la mesure de la station. Consigne fausse : mesurer l'ouverture réelle de l'objectif sur le module de référence."},
+ {id:"E14", p:2, t:"Validation en vol", d:"avec l'équipe navigation", cmd:"vols avec calibration de station contre calibration par défaut", crit:"Dérive de navigation visuelle plus faible avec la calibration de station qu'avec la calibration par défaut. Critère final de validation.", ko:"Remonter au budget d'erreur : quelle source domine en vol."},
 ];
 $("trials").innerHTML = TR.map(x => `<details class="tr"><summary><span class="id">${x.id}</span><span class="t">${x.t}<small>${x.d}</small></span><span class="p">palier ${x.p}</span></summary>
  <div class="body"><div><h4>Commande</h4><code>${x.cmd}</code></div><div><h4>Critère d'acceptation</h4><span class="ok">${x.crit}</span></div><div><h4>S'il rate</h4>${x.ko}</div></div></details>`).join("");
