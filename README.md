@@ -24,7 +24,7 @@ Elle tourne ici sur des modules simulés, avec des défauts que **tu caches toi-
 | Axe optique de chaque module, mesuré avec le robot | 0,704° mesuré pour 0,699° vrai |
 | Budget d'erreur : ce qui compte sur un vrai banc | mire voilée de 1 mm : erreur ×11 ; plan « de face » : ×140 |
 | Temps de cycle sur UR5e, ordre des vues optimisé | 87 s → 62 s par module |
-| Tests | `python tests/run_tests.py` : 75 tests, environ 7 minutes |
+| Tests | `python tests/run_tests.py` : 76 tests, environ 7 minutes |
 
 ![Tableau de bord d'un lot de 50 modules](docs/img/tableau.png)
 
@@ -67,7 +67,7 @@ Cette commande affiche le parcours et ce qui est déjà fait :
 | 8 | Le piège de l'erreur de reprojection | `python tools/piege_rms.py` | Une calibration peut avoir une erreur de reprojection minuscule et une focale fausse. La station la refuse. |
 | 9 | Une vraie caméra | `python -m cameraeol.realcam target`, puis `webcam` | Le même code de détection et de calibration, sur ta webcam, avec la mire affichée à l'écran. Guide : `docs/ESSAI-WEBCAM.md`. |
 
-Tests : `python tests/run_tests.py` (ou `pytest`), 75 tests, environ 7 minutes ; `python tests/run_tests.py qc architecture` pour les rapides.
+Tests : `python tests/run_tests.py` (ou `pytest`), 76 tests, environ 7 minutes ; `python tests/run_tests.py qc architecture` pour les rapides.
 
 ## Sur une vraie cellule robot
 
