@@ -249,6 +249,11 @@ def cmd_budget(a) -> int:
     return 0
 
 
+def cmd_mag(a) -> int:
+    from .magcal import main as mag_main
+    return mag_main(["--out", a.out] + (["--web", a.web] if a.web else []))
+
+
 def cmd_camimu(a) -> int:
     from .camimu_io import main as camimu_main
     return camimu_main(a)
@@ -356,6 +361,11 @@ def main(argv=None) -> int:
     p.add_argument("--calibration", required=True, help="calibration.json du module (sortie de la station)")
     p.add_argument("--out", default=None)
     p.set_defaults(fn=cmd_camimu)
+
+    p = sub.add_parser("mag", help="calibration magnétomètre sur la cellule : fer dur, fer doux, montage, bride du robot")
+    p.add_argument("--out", default="runs/mag.json")
+    p.add_argument("--web", default=None, help="écrit aussi les données de la page cellule (docs/media/mag.js)")
+    p.set_defaults(fn=cmd_mag)
 
     a = ap.parse_args(argv)
     if not a.cmd:

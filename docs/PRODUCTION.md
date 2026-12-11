@@ -97,6 +97,30 @@ Image EEPROM (petit-boutiste) : `CEOL`, version de format, drapeaux, longueur, C
 
 Testé sur 200 images rendues écrites puis relues dans ce format : rotation à moins de 0,08°, horloge à moins de 0,5 ms. Le bras de levier caméra-IMU n'est pas estimé (il faut des accélérations bien excitées et un modèle d'accéléromètre) : à prendre sur le plan du module ou dans Kalibr.
 
+## 7 bis. Magnétomètre
+
+`python -m cameraeol mag` (une seconde) : la démonstration complète, avec ses hypothèses écrites (`cameraeol/magcal.py`).
+
+| Étape | Ce qui se passe |
+|---|---|
+| Mise en service | Un module de référence, dont le fer dur est connu (calibré hors du robot, sur un plateau tournant amagnétique), passe la séquence. L'écart donne le champ de la bride : tout ce qui est fixé à la bride et tourne avec le module (nid, vis, inserts, pièces aimantées du poignet qui suivent la bride). |
+| Lectures | Pendant les 21 vues, puis une séquence de poignet à la vue centrale : le module bascule de 80° vers le haut à 80° vers le bas par pas de 20°, et fait un tour complet du dernier axe à chaque pas. La caméra n'a pas besoin de voir la mire. |
+| Calcul | Ellipsoïde (fer dur, fer doux) par moindres carrés avec incertitudes, puis rotation du capteur par rapport au module, à partir des orientations données par le robot. Le champ de la bride est retiré. |
+| Jugement | Validité : couverture de la sphère, incertitude du fer dur, résidu. Produit : fer dur du module, fer doux, montage, erreur de cap. |
+
+Résultats de la démonstration :
+
+| Cas | Erreur de cap (95e centile, module hors du robot) | Verdict |
+|---|---|---|
+| Sans calibration | 33,0° | |
+| Calibré sur le robot, bride non retirée | 15,2° | REJETÉ |
+| 21 vues seules, sans séquence de poignet (couverture 0,013) | 168,3° | À REPRENDRE |
+| Calibré, bride retirée | 0,36° | CONFORME |
+
+Fer dur du module retrouvé à 0,051 µT, montage à 0,044°. Champ de la bride : 10,0 µT, retrouvé à la mise en service. Un module avec une vis aimantée près du capteur est rejeté pour son seul fer dur.
+
+À mesurer sur la vraie cellule, au lieu des hypothèses : le champ local (norme et inclinaison, avec une sonde de référence), le bruit du capteur, le champ de la bride. Le champ des moteurs de la base et du coude change avec la configuration du bras et n'est pas modélisé : garder le module loin d'eux, ou prévoir une rallonge amagnétique entre la bride et le nid. La séquence de poignet doit encore passer par `cell check-plan`.
+
 ## 8. Adapter à un autre module
 
 - **Produit** : un fichier `config/products/<id>.toml` (modèle nominal, mire, limites). La mire doit couvrir 30 à 60 % du champ aux distances du plan ; la station vérifie la couverture de l'image de toute façon.

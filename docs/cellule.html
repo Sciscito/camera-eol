@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sur la vraie ligne · UR5e, mise en service, axe optique, EEPROM</title>
-<meta name="claude:search" content="Page jaune et noire qui montre le passage d'une station de calibration caméra simulée à une vraie cellule robot UR5e : architecture à code unique, mise en service main-œil avec image avant et après, plan robot vérifié, mesure de l'axe optique de chaque module, image EEPROM et commandes d'installation.">
+<meta name="claude:search" content="Page jaune et noire qui montre le passage d'une station de calibration caméra simulée à une vraie cellule robot UR5e : architecture à code unique, mise en service main-œil avec image avant et après, plan robot vérifié, mesure de l'axe optique de chaque module, calibration du magnétomètre avec le piège du champ du robot, image EEPROM et commandes d'installation.">
 <style>
 :root{--k:#0a0a0a;--y:#f4ff52;--t:#e8e8e2;--s:#8b8b84;--l:#262626;--g:#5be38f;--r:#ff5a5a;--c:#58c4ff;--mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
@@ -178,8 +178,27 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
   </div>
 </div></section>
 
+<section id="mag"><div class="wrap">
+  <div class="lab">4 · Le magnétomètre, sur le même bras</div>
+  <h2>Le robot fausse la boussole qu'il calibre. La station le mesure et le retire.</h2>
+  <p class="big">Sans GPS, c'est le magnétomètre qui donne le cap quand le drone vole droit : le gyroscope dérive, la caméra a besoin de texture. Il faut lui retirer le fer dur (pièces aimantées qui bougent avec lui), le fer doux (fer proche qui déforme le champ) et son défaut de montage. Le piège d'un banc robot : tout ce qui est fixé à la bride et tourne avec le module s'ajoute exactement comme le fer dur du module. Calibré sur le robot sans précaution, le module part avec le champ du robot dans sa calibration. La mise en service le mesure une fois, avec un module de référence calibré hors du robot, et la station le retire à chaque module.</p>
+  <div class="two ta">
+    <div class="panel">
+      <div class="lab">Norme du champ mesuré, pour chacune des <span id="mN"></span> orientations · µT</div>
+      <div class="tog" style="margin-top:12px"><button id="mRaw" class="on">brut</button><button id="mCor">calibré</button></div>
+      <div class="chart"><svg id="mNorm" viewBox="0 0 640 260" aria-label="Norme du champ magnétique mesuré selon l'orientation, brute puis calibrée"></svg></div>
+      <p class="mono s" style="font-size:12.5px;margin:8px 0 0" id="mCap"></p>
+    </div>
+    <div>
+      <div class="panel"><div class="lab">Erreur de cap · 95<sup>e</sup> centile, module hors du robot</div><div class="speed" id="mHead"></div></div>
+      <div class="panel" style="margin-top:14px"><div class="scroll"><table id="mT"></table></div></div>
+    </div>
+  </div>
+  <p class="big" style="font-size:16px;margin-top:22px" id="mTxt"></p>
+</div></section>
+
 <section id="budget"><div class="wrap">
-  <div class="lab">4 · Ce qui limite la précision</div>
+  <div class="lab">5 · Ce qui limite la précision</div>
   <h2>Pour calibrer très précisément, il faut savoir ce qui coûte. Chaque source est chiffrée.</h2>
   <p class="big">Chaque source d'erreur d'un vrai banc est appliquée seule sur une référence propre, puis le solveur de la station recalibre ; <span id="bTrials"></span> essais par réglage. Mesure retenue : ce que voit le filtre de navigation, la direction du rayon derrière chaque pixel, comparée à la vraie (95<sup>e</sup> centile sur l'image, rotation commune retirée car la calibration caméra-IMU l'absorbe).</p>
   <div class="two tb">
@@ -193,7 +212,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 </div></section>
 
 <section id="eeprom"><div class="wrap">
-  <div class="lab">5 · Ce que le module emporte</div>
+  <div class="lab">6 · Ce que le module emporte</div>
   <h2>La calibration voyage dans le module, pas dans un fichier qu'on perd.</h2>
   <p class="big">Le module change de drone, le calculateur est reflashé : la calibration doit vivre dans le module. Elle est écrite dans son EEPROM page par page, relue en entier et comparée octet par octet. À la lecture, une seule vérification ratée et le module est traité comme non calibré, jamais comme « probablement bon ».</p>
   <div class="two tc">
@@ -211,20 +230,21 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
         <tr><td>certificate.json</td><td class="s">verdict, critères, versions</td></tr>
         <tr><td>boresight.json</td><td class="s">axe optique ± incertitude</td></tr>
         <tr><td>camchain-imucam.yaml</td><td class="s">T_cam_imu, timeshift</td></tr>
+        <tr><td>mag.json</td><td class="s">fer dur, fer doux, montage du magnétomètre</td></tr>
       </table>
     </div>
   </div>
 </div></section>
 
 <section id="installer"><div class="wrap">
-  <div class="lab">6 · Installer et lancer</div>
+  <div class="lab">7 · Installer et lancer</div>
   <h2>Six commandes, dans cet ordre.</h2>
   <p class="big">Les lignes du fichier de cellule à remplir sont marquées <span class="mono y">EDIT</span> : adresse du robot, producteur GenTL de la caméra, commandes du contrôleur d'éclairage, bus I2C. Guide complet dans <span class="mono">docs/PRODUCTION.md</span>.</p>
   <div class="steps" id="steps"></div>
 </div></section>
 
 <section id="limites"><div class="wrap">
-  <div class="lab">7 · Ce qui reste à prouver</div>
+  <div class="lab">8 · Ce qui reste à prouver</div>
   <h2>Dit franchement.</h2>
   <ul class="lim">
     <li><b>Aucun essai sur un vrai UR5e ni sur une vraie caméra industrielle.</b> Les pilotes suivent la documentation de ur_rtde et de harvesters, et sont testés contre des faux qui en imitent l'interface. Premier jour sur la vraie cellule : <span class="mono">cell check-plan</span>, puis <span class="mono">commission</span> deux fois pour mesurer la vraie dispersion.</li>
@@ -232,6 +252,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
     <li><b>Précision absolue du robot.</b> Le calcul suppose la cinématique du contrôleur exacte. Le résidu par vue de la mise en service montre ce qu'il en reste.</li>
     <li><b>Optiques très grand angle.</b> Modèle sténopé + distorsion radiale et tangentielle. Au-delà d'environ 120° de champ, il faut le modèle fisheye équidistant : pas encore fait.</li>
     <li><b>Caméra-IMU.</b> Rotation, horloge et biais gyro seulement. Bras de levier et accéléromètre : plan du module ou Kalibr.</li>
+    <li><b>Magnétomètre.</b> Champ local du site, bruit du capteur et champ de la bride sont des hypothèses, à mesurer sur la vraie cellule. Le champ des moteurs de la base et du coude, qui change avec la configuration du bras, n'est pas modélisé : il impose de garder le module loin d'eux, ou une rallonge amagnétique. La séquence de poignet n'est pas encore passée par le vérificateur de plan.</li>
     <li><b>Température.</b> La focale d'un objectif M12 bouge avec la température : vérification en étuve sur échantillon, pas en ligne.</li>
   </ul>
 </div></section>
@@ -240,6 +261,7 @@ footer{font:12px var(--mono);color:var(--s);padding:26px 0 40px}
 <footer><div class="wrap">Tous les chiffres viennent de <span class="y">python -m cameraeol cell dry-run</span> et de <span class="y">tools/export_cell.py</span>. Tests : <span class="y">python tests/run_tests.py cell camimu</span>. UR5e : modèle MuJoCo Menagerie (BSD-3).</div></footer>
 
 <script src="media/cell.js"></script>
+<script src="media/mag.js"></script>
 <script>
 {
 const C = window.CELL;
@@ -247,6 +269,49 @@ const $ = id => document.getElementById(id);
 const fr = (v, d = 2) => Number(v).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const cm = C.commissioning, P = C.production, ov = C.overlay;
+
+// ---------------------------------------------------------------- magnetometer
+{
+  const M = window.MAG;
+  if (M) {
+    const N = M.norms_ut, F = M.site.magnitude_ut, svg = $("mNorm"), W = 640, H = 260, L = 46, R = 10, T = 14, B = 30;
+    const all = N.raw.concat(N.corrected), lo = Math.floor(Math.min(...all, F) / 5) * 5, hi = Math.ceil(Math.max(...all, F) / 5) * 5;
+    const X = i => L + i / (N.raw.length - 1) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    $("mN").textContent = N.raw.length;
+    const draw = (which) => {
+      const arr = N[which], col = which === "raw" ? "#ff5a5a" : "#5be38f";
+      let g = "";
+      for (let v = lo; v <= hi; v += 10) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d1d1d"/><text x="${L - 8}" y="${Y(v) + 4}" fill="#8b8b84" font-size="11" text-anchor="end" font-family="Consolas,monospace">${v}</text>`;
+      g += `<rect x="${X(N.views - 0.5)}" y="${T}" width="${W - R - X(N.views - 0.5)}" height="${H - T - B}" fill="#f4ff52" opacity=".05"/>`;
+      g += `<text x="${(L + X(N.views)) / 2}" y="${H - 10}" fill="#8b8b84" font-size="11" text-anchor="middle" font-family="Consolas,monospace">21 vues caméra</text>`;
+      g += `<text x="${(X(N.views) + W - R) / 2}" y="${H - 10}" fill="#8b8b84" font-size="11" text-anchor="middle" font-family="Consolas,monospace">séquence du poignet</text>`;
+      g += `<line x1="${L}" x2="${W - R}" y1="${Y(F)}" y2="${Y(F)}" stroke="#f4ff52" stroke-dasharray="5 4"/><text x="${W - R}" y="${Y(F) - 6}" fill="#f4ff52" font-size="11" text-anchor="end" font-family="Consolas,monospace">champ local ${fr(F, 0)} µT</text>`;
+      g += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${arr.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ")}"/>`;
+      svg.innerHTML = g;
+      const mn = Math.min(...arr), mx = Math.max(...arr);
+      $("mCap").textContent = which === "raw" ? `brut : de ${fr(mn, 1)} à ${fr(mx, 1)} µT selon l'angle. Le vrai champ ne change pas : c'est le module qui le déforme.`
+        : `calibré : de ${fr(mn, 1)} à ${fr(mx, 1)} µT, le bruit du capteur. Résidu ${fr(M.module.residual_rms_ut, 2)} µT rms.`;
+      $("mRaw").className = which === "raw" ? "on" : ""; $("mCor").className = which === "raw" ? "" : "on";
+    };
+    $("mRaw").onclick = () => draw("raw"); $("mCor").onclick = () => draw("corrected"); draw("raw");
+
+    const h = M.heading_p95_deg, lim = M.limits.heading_p95_max_deg, lg = v => Math.log10(Math.max(v, 0.1));
+    const span = lg(200) - lg(0.1), w = v => ((lg(v) - lg(0.1)) / span * 100).toFixed(1);
+    const rows = [["sans calibration", h.raw, "#ff5a5a", ""], ["calibré sur le robot, bride non retirée", h.on_robot_no_flange_comp, "#ff5a5a", "REJETÉ"],
+      ["21 vues seules, sans séquence", h.views_only, "#8b8b84", "À REPRENDRE"], ["calibré, bride retirée", h.calibrated, "#5be38f", "CONFORME"]];
+    $("mHead").innerHTML = rows.map(([t, v, c, vd]) => `<div class="row"><span>${t}${vd ? ` <b style="color:${c}">${vd}</b>` : ""}</span><div class="track"><div class="fill" style="width:${w(v)}%;background:${c}"></div><div class="lim" style="left:${w(lim)}%"></div></div><span style="text-align:right">${fr(v, v < 10 ? 2 : 1)}°</span></div>`).join("") +
+      `<div class="mono s" style="font-size:12px;margin-top:8px">échelle logarithmique · trait jaune : limite de ${fr(lim, 1)}°</div>`;
+
+    const md = M.module, fl = M.flange;
+    $("mT").innerHTML = `<tr><th></th><th>vrai</th><th>mesuré</th><th>écart</th></tr>
+      <tr><td>fer dur du module</td><td>${fr(md.hard_iron_norm_true_ut, 2)}</td><td class="y">${fr(md.hard_iron_norm_est_ut, 2)}</td><td>${fr(md.hard_iron_error_ut, 3)} µT</td></tr>
+      <tr><td>champ de la bride</td><td>${fr(fl.norm_ut, 2)}</td><td class="y">${fr(fl.norm_est_ut, 2)}</td><td>${fr(fl.error_ut, 3)} µT</td></tr>
+      <tr><td>montage du capteur</td><td>${fr(md.mount_true_deg, 2)}°</td><td class="y">${fr(md.mount_est_deg, 2)}°</td><td>${fr(md.mount_error_deg, 3)}°</td></tr>
+      <tr><td>fer doux, rapport des axes</td><td>${fr(md.anisotropy_true, 3)}</td><td class="y">${fr(md.anisotropy, 3)}</td><td></td></tr>
+      <tr><td>couverture de la sphère</td><td class="s">vues : ${fr(M.coverage.views_only, 3)}</td><td class="y">${fr(M.coverage.with_wrist_turns, 3)}</td><td class="s">≥ ${fr(M.limits.coverage_min, 2)}</td></tr>`;
+    $("mTxt").innerHTML = `Quatre cas, quatre verdicts justes. Le module bien traité passe avec ${fr(h.calibrated, 2)}° de cap. Le même module calibré sans retirer la bride (${fr(fl.norm_ut, 1)} µT, hypothèse : un aimant de ${fr(fl.moment_am2, 2)} A·m² à ${fr(fl.distance_m * 100, 0)} cm) perd ${fr(h.on_robot_no_flange_comp, 1)}° dès qu'il quitte la cellule : rejeté. Avec les 21 vues caméra seules, le résidu est minuscule mais la calibration est fausse : la station voit que la sphère n'est pas couverte (${fr(M.coverage.views_only, 3)} pour ${fr(M.limits.coverage_min, 2)} exigés) et refuse de l'écrire. Un module avec une vis aimantée près du capteur est rejeté pour son seul fer dur. Hypothèses dites : champ du site (${fr(F, 0)} µT, inclinaison ${fr(M.site.inclination_deg, 0)}°), bruit du capteur, champ de la bride. <span class="mono y">python -m cameraeol mag</span>`;
+  }
+}
 
 // ---------------------------------------------------------------- hero numbers
 $("heroNums").innerHTML = [
