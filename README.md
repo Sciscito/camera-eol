@@ -6,7 +6,7 @@ Elle tourne ici sur des modules simulés, avec des défauts que **tu caches toi-
 
 ![Cellule de calibration : UR5e portant un module caméra devant une mire ChArUco (rendu Blender Cycles)](docs/media/cell-wide-960.jpg)
 
-**Quatre pages, sans rien installer** (ouvrir le fichier dans un navigateur, ou la version en ligne si le dépôt est publié avec GitHub Pages) :
+**Quatre pages, sans rien installer** : en ligne sur https://sciscito.github.io/camera-eol/, ou en ouvrant le fichier dans un navigateur.
 
 | | |
 |---|---|
