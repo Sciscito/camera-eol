@@ -115,3 +115,35 @@ def test_webcam_loop_keeps_still_views_with_a_fake_camera():
     for f in kept[:3]:                                      # full-resolution frames still give the full target
         ids, _ = _board.detect(cv2.imread(str(f), cv2.IMREAD_GRAYSCALE))
         assert len(ids) >= 12
+
+
+def test_screen_target_has_square_squares_on_every_screen_format():
+    for w, h in ((1920, 1080), (2560, 1600), (3840, 2160), (1280, 1024)):
+        canvas, x0, yb = rc._target_canvas(w, h)
+        assert canvas.shape == (h, w, 3) and x0 > 0 and yb + 38 < h      # no stretch; the line of text fits below
+        board = rc.screen_board()
+        ids, c = board.detect(cv2.cvtColor(canvas, cv2.COLOR_BGR2GRAY))
+        assert len(ids) == board.n_corners
+        g = c.reshape(rc.SCREEN_SQUARES[1] - 1, rc.SCREEN_SQUARES[0] - 1, 2)
+        dx, dy = np.diff(g[..., 0], axis=1).mean(), np.diff(g[..., 1], axis=0).mean()
+        assert abs(dx / dy - 1) < 1e-3
+
+
+def _edid(px, mm):
+    d = bytearray(128)
+    d[:8] = b"\x00\xff\xff\xff\xff\xff\xff\x00"
+    d[54:56] = b"\x6e\x6e"
+    d[56], d[58] = px[0] & 255, (px[0] >> 8) << 4
+    d[59], d[61] = px[1] & 255, (px[1] >> 8) << 4
+    d[66], d[67], d[68] = mm[0] & 255, mm[1] & 255, (mm[0] >> 8) << 4 | mm[1] >> 8
+    return bytes(d)
+
+
+def test_square_size_comes_from_the_screen_without_a_ruler():
+    pitch, half = rc.pitch_from_edid(_edid((2560, 1600), (345, 215)), (2560, 1600))     # 16-inch 16:10 laptop
+    assert abs(pitch - 16 * 25.4 / np.hypot(2560, 1600)) < half < 1e-3 * pitch          # within 0.1 %
+    assert rc.pitch_from_edid(_edid((2560, 1600), (345, 215)), (1920, 1200)) is None     # not the native resolution
+    assert rc.pitch_from_edid(_edid((1920, 1080), (16, 9)), (1920, 1080)) is None        # a ratio, not a size
+    assert rc.pitch_from_edid(_edid((1920, 1080), (600, 300)), (1920, 1080)) is None     # no square pixel fits
+    assert rc.pitch_from_edid(b"", (1920, 1080)) is None
+    assert rc._square_mm(36.5) == 36.5                                                  # the ruler wins when given

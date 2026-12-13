@@ -1,13 +1,13 @@
 """Real camera, real images: the same detection and calibration code as the station, on your own webcam or phone.
 
     python -m cameraeol.realcam target                      # full-screen ChArUco target on this monitor
-    python -m cameraeol.realcam webcam --square-mm 36.5     # guided capture + calibration + report
-    python -m cameraeol.realcam photos DIR --square-mm 36.5 # same from phone photos (JPEG/PNG)
+    python -m cameraeol.realcam webcam                      # guided capture + calibration + report
+    python -m cameraeol.realcam photos DIR                  # same from phone photos (JPEG/PNG)
     python -m cameraeol.realcam measure RUN_DIR PHOTO --ref-mm 140 --name stylo   # measure any object on the target plane
 
 The target is shown on a screen: a monitor is flatter than any printed sheet. Its physical scale (one
-square, in mm, measured with a ruler) only matters for metric measurements: intrinsics do not depend
-on it, a planar target fixes shape, not size.
+square, in mm) comes from the size the monitor declares in its EDID, or from a ruler (--square-mm). It only
+matters for metric measurements: intrinsics do not depend on it, a planar target fixes shape, not size.
 """
 from __future__ import annotations
 
@@ -29,8 +29,10 @@ from .calibrate import View, calibrate
 from .camera import Intrinsics
 
 SCREEN_SQUARES = (14, 8)
-SCREEN_SQUARE_PX = 120
 WIN = "cameraeol"
+# Sensor axes, whatever the EXIF orientation says: a phone turned over must not move the optical centre.
+READ_GRAY = cv2.IMREAD_GRAYSCALE | cv2.IMREAD_IGNORE_ORIENTATION
+SCALE_FILE = Path("runs/mire-ecran.json")      # scale of the last target shown, read back by `photos`
 
 
 def screen_board(square_mm: float = 30.0) -> Board:
@@ -41,9 +43,112 @@ def screen_board(square_mm: float = 30.0) -> Board:
 
 
 # ------------------------------------------------------------------------------------------------- target
+def _screen_size() -> tuple[int, int]:
+    """Physical pixels of the main screen. The target is drawn at exactly this size: a full-screen window
+    stretches its image to fill the screen, and a 16:9 image on a 16:10 screen would show rectangular
+    squares, hence a wrong fy / fx."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shcore.SetProcessDpiAwareness(2)      # real pixels, not the scaled desktop
+        except Exception:
+            pass                                                # already set, or an old Windows
+        try:
+            w, h = (ctypes.windll.user32.GetSystemMetrics(k) for k in (0, 1))
+            if w > 0 and h > 0:
+                return int(w), int(h)
+        except Exception:
+            pass
+    return 1920, 1080
+
+
+def _square_px(screen_w: int, screen_h: int) -> int:
+    return int(min(screen_w * 0.875 / SCREEN_SQUARES[0], screen_h * 8 / 9 / SCREEN_SQUARES[1]))   # white border kept
+
+
+def pitch_from_edid(edid: bytes, screen: tuple[int, int]) -> tuple[float, float] | None:
+    """Pixel pitch (mm) and its half-range, from the native timing of a monitor's EDID.
+
+    The EDID gives the active area in whole millimetres. Pixels are square, so width and height bound the
+    same pitch, and the overlap of the two intervals is narrower than either. None when the screen does not
+    run at its native resolution (the image is then rescaled) or when the size is not credible: many
+    televisions declare "16 x 9 mm", or one size for every panel."""
+    if len(edid) < 128 or edid[:8] != b"\x00\xff\xff\xff\xff\xff\xff\x00" or not (edid[54] or edid[55]):
+        return None
+    d = edid[54:72]
+    px = (d[2] | (d[4] & 0xF0) << 4, d[5] | (d[7] & 0xF0) << 4)
+    mm = (d[12] | (d[14] & 0xF0) << 4, d[13] | (d[14] & 0x0F) << 8)
+    if px != tuple(screen) or min(mm) < 100:
+        return None
+    lo = max((m - 0.5) / n for m, n in zip(mm, px))
+    hi = min((m + 0.5) / n for m, n in zip(mm, px))
+    return ((lo + hi) / 2, (hi - lo) / 2) if lo < hi else None
+
+
+def _main_screen_edid() -> bytes | None:
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        import winreg
+        from ctypes import wintypes
+
+        class Device(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("DeviceName", wintypes.WCHAR * 32),
+                        ("DeviceString", wintypes.WCHAR * 128), ("StateFlags", wintypes.DWORD),
+                        ("DeviceID", wintypes.WCHAR * 128), ("DeviceKey", wintypes.WCHAR * 128)]
+
+        enum = ctypes.windll.user32.EnumDisplayDevicesW
+        k = 0
+        while True:
+            gpu = Device(cb=ctypes.sizeof(Device))
+            if not enum(None, k, ctypes.byref(gpu), 0):
+                return None
+            k += 1
+            if not gpu.StateFlags & 4:                          # DISPLAY_DEVICE_PRIMARY_DEVICE
+                continue
+            mon, other = Device(cb=ctypes.sizeof(Device)), Device(cb=ctypes.sizeof(Device))
+            if not enum(gpu.DeviceName, 0, ctypes.byref(mon), 1):       # 1: interface name, i.e. the registry path
+                return None
+            if enum(gpu.DeviceName, 1, ctypes.byref(other), 1):         # duplicated desktop: which one is looked at?
+                return None
+            _, model, instance, _ = mon.DeviceID.split("#")
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, rf"SYSTEM\CurrentControlSet\Enum\DISPLAY\{model}\{instance}"
+                                                           r"\Device Parameters") as key:
+                return bytes(winreg.QueryValueEx(key, "EDID")[0])
+    except Exception:
+        return None
+
+
+def screen_scale() -> dict | None:
+    """Size of one target square on the main screen, without a ruler. None when the monitor cannot be trusted."""
+    size, edid = _screen_size(), _main_screen_edid()
+    pitch = pitch_from_edid(edid, size) if edid else None
+    if pitch is None:
+        return None
+    sq = _square_px(*size)
+    return {"square_mm": round(sq * pitch[0], 4), "half_range_mm": round(sq * pitch[1], 4), "square_px": sq,
+            "pitch_mm": round(pitch[0], 6), "screen_px": list(size)}
+
+
+def _square_mm(given: float | None, saved: Path | None = None) -> float:
+    """The ruler if given, else the scale saved when the target was shown, else the current screen."""
+    if given is not None:
+        return given
+    if saved and saved.exists():
+        s, where = json.loads(saved.read_text(encoding="utf-8")), "écran où la mire a été affichée"
+    else:
+        s, where = screen_scale(), "écran principal actuel"
+    if not s:
+        raise SystemExit("La taille de l'écran n'est pas connue : mesurer 10 cases à la règle et passer --square-mm.")
+    print(f"Case : {s['square_mm']:.2f} mm ± {s['half_range_mm']:.2f} ({where})")
+    return s["square_mm"]
+
+
 def _target_canvas(screen_w: int = 1920, screen_h: int = 1080) -> tuple[np.ndarray, int, int]:
     b = screen_board()
-    w, h = SCREEN_SQUARES[0] * SCREEN_SQUARE_PX, SCREEN_SQUARES[1] * SCREEN_SQUARE_PX
+    sq = _square_px(screen_w, screen_h)
+    w, h = SCREEN_SQUARES[0] * sq, SCREEN_SQUARES[1] * sq
     img = b.cv_board.generateImage((w, h), marginSize=0, borderBits=1)
     canvas = np.full((screen_h, screen_w, 3), 255, np.uint8)
     y0, x0 = (screen_h - h) // 2, (screen_w - w) // 2
@@ -58,9 +163,16 @@ def _fullscreen(img: np.ndarray) -> None:
 
 
 def show_target() -> None:
-    canvas, x0, yb = _target_canvas()
-    cv2.putText(canvas, "Mesure 10 cases a la regle, bord a bord, et divise par 10 : c'est --square-mm.   Echap = quitter",
-                (x0, yb + 38), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (90, 90, 90), 1, cv2.LINE_AA)
+    canvas, x0, yb = _target_canvas(*_screen_size())
+    scale = screen_scale()
+    if scale:
+        SCALE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        SCALE_FILE.write_text(json.dumps(scale, indent=1), encoding="utf-8")
+        text = f"Case : {scale['square_mm']:.2f} mm, d'apres la taille de l'ecran. Rien a mesurer.   Echap = quitter"
+    else:
+        SCALE_FILE.unlink(missing_ok=True)                      # never reuse the scale of another screen
+        text = "Mesure 10 cases a la regle, bord a bord, et divise par 10 : c'est --square-mm.   Echap = quitter"
+    cv2.putText(canvas, text, (x0, yb + 38), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (90, 90, 90), 1, cv2.LINE_AA)
     _fullscreen(canvas)
     while cv2.waitKey(50) not in (27, ord("q")):
         if cv2.getWindowProperty(WIN, cv2.WND_PROP_VISIBLE) < 1:
@@ -98,7 +210,7 @@ def capture_webcam(index: int, out: Path, board: Board, n_target: int = 24, widt
     cap.set(cv2.CAP_PROP_AUTOFOCUS, 0)
     if not cap.isOpened():
         raise RuntimeError(f"webcam {index} introuvable")
-    base, x0, yb = _target_canvas()
+    base, x0, yb = _target_canvas(*_screen_size())
     cols, rows = 8, 5
     covered = np.zeros((rows, cols), bool)
     tilts: list[np.ndarray] = []
@@ -169,11 +281,29 @@ def capture_webcam(index: int, out: Path, board: Board, n_target: int = 24, widt
 
 
 # --------------------------------------------------------------------------------------------- calibrate
+def _lens(f: Path) -> str | None:
+    """Lens and zoom written by the phone (EXIF), when Pillow is there to read them."""
+    try:
+        from PIL import Image
+        with Image.open(f) as im:
+            e = im.getexif().get_ifd(0x8769)
+        parts = [str(e[k]) for k in (0xA434, 0x920A, 0xA405) if k in e]     # model, focal (mm), 35 mm equivalent
+        return " / ".join(parts) or None
+    except Exception:
+        return None
+
+
 def load_views(files: list[Path], board: Board, every_holdout: int = 5):
     views, rejected, size = [], [], None
     shots = []
+    lens = {f: _lens(f) for f in files}
+    known = [v for v in lens.values() if v]
+    usual = max(set(known), key=known.count) if known else None
     for f in files:
-        img = cv2.imread(str(f), cv2.IMREAD_GRAYSCALE)
+        if lens[f] and lens[f] != usual:                        # macro or zoom: another lens, another calibration
+            rejected.append((f.name, f"autre objectif ou zoom : {lens[f]}"))
+            continue
+        img = cv2.imread(str(f), READ_GRAY)
         if img is None:
             rejected.append((f.name, "illisible (HEIC ? exporter en JPEG)"))
             continue
@@ -337,7 +467,7 @@ def measure_object(run_dir: Path, photo: Path, n_points: int = 2, ref_mm: float 
     calib = json.loads((run_dir / "calibration.json").read_text(encoding="utf-8"))
     intr = Intrinsics.from_dict(calib["intrinsics"])
     board = screen_board(calib["square_mm"])
-    gray = cv2.imread(str(photo), cv2.IMREAD_GRAYSCALE)
+    gray = cv2.imread(str(photo), READ_GRAY)
     if gray is None:
         raise SystemExit(f"photo illisible : {photo}")
     if (gray.shape[1], gray.shape[0]) != tuple(intr.size):
@@ -507,13 +637,13 @@ def main(argv=None) -> None:
     sub.add_parser("target", help="affiche la mire en plein écran")
     w = sub.add_parser("webcam", help="capture guidée puis calibration")
     w.add_argument("--index", type=int, default=0)
-    w.add_argument("--square-mm", type=float, required=True)
+    w.add_argument("--square-mm", type=float, help="une case à la règle ; par défaut, taille lue dans l'écran")
     w.add_argument("--n", type=int, default=24)
     w.add_argument("--out", default="runs/webcam")
     w.add_argument("--name", default="webcam")
     ph = sub.add_parser("photos", help="calibration à partir de photos (téléphone)")
     ph.add_argument("folder")
-    ph.add_argument("--square-mm", type=float, required=True)
+    ph.add_argument("--square-mm", type=float, help="une case à la règle ; par défaut, taille lue dans l'écran")
     ph.add_argument("--out")
     ph.add_argument("--name", default="téléphone")
     me = sub.add_parser("measure", help="mesure d'un objet posé sur le plan de la mire")
@@ -528,12 +658,13 @@ def main(argv=None) -> None:
     if a.cmd == "target":
         show_target()
     elif a.cmd == "webcam":
-        out = Path(a.out)
-        cap_dir = capture_webcam(a.index, out / "captures", screen_board(a.square_mm), a.n)
-        r = calibrate_folder(cap_dir, a.square_mm, out / "calib", a.name)
+        out, square_mm = Path(a.out), _square_mm(a.square_mm)
+        cap_dir = capture_webcam(a.index, out / "captures", screen_board(square_mm), a.n)
+        r = calibrate_folder(cap_dir, square_mm, out / "calib", a.name)
         print(f"Rapport : {(r / 'rapport.html').resolve()}")
     elif a.cmd == "photos":
-        r = calibrate_folder(Path(a.folder), a.square_mm, Path(a.out) if a.out else None, a.name)
+        r = calibrate_folder(Path(a.folder), _square_mm(a.square_mm, next(
+            (f for f in (Path(a.folder).parent / SCALE_FILE.name, SCALE_FILE) if f.exists()), None)), Path(a.out) if a.out else None, a.name)
         print(f"Rapport : {(r / 'rapport.html').resolve()}")
     elif a.cmd == "measure":
         res = measure_object(Path(a.run_dir), Path(a.photo), a.points, a.ref_mm, a.name, plane_offset_mm=a.offset_mm)

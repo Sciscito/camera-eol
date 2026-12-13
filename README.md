@@ -27,7 +27,7 @@ Elle tourne ici sur des modules simulés, avec des défauts injectés à l'aveug
 | Axe optique de chaque module, mesuré avec le robot | 0,704° mesuré pour 0,699° vrai |
 | Budget d'erreur : ce qui compte sur un vrai banc | mire voilée de 1 mm : erreur ×11 ; plan « de face » : ×140 |
 | Temps de cycle sur UR5e, ordre des vues optimisé | 87 s → 62 s par module |
-| Tests | `python tests/run_tests.py` : 81 tests, environ 8 minutes |
+| Tests | `python tests/run_tests.py` : 86 tests, environ 8 minutes |
 
 ![Tableau de bord d'un lot de 50 modules](docs/img/tableau.png)
 
@@ -68,9 +68,9 @@ Cette commande affiche le parcours et ce qui est déjà fait :
 | 6 | Saboter le code | `python tools/sabotage.py --patch mes_sabotages.toml` | Ses propres erreurs, injectées une à une dans une copie du code : un test doit échouer pour chacune. Sans `--patch`, les 18 sabotages livrés. |
 | 7 | Fausser le banc | `python -m cameraeol golden --stretch 1.003 1.0` | Une mire étirée de 0,3 % : l'étalon sort de ses limites, la ligne s'arrête. |
 | 8 | Reprojection faible, focale fausse | `python tools/piege_rms.py` | Une calibration peut avoir une erreur de reprojection minuscule et une focale fausse. La station la refuse. |
-| 9 | Une vraie caméra | `python -m cameraeol.realcam target`, puis `webcam` | Le même code de détection et de calibration, sur une webcam, avec la mire affichée à l'écran. Guide : `docs/ESSAI-WEBCAM.md`. |
+| 9 | Une vraie caméra | `python -m cameraeol.phone` (téléphone) ou `python -m cameraeol.realcam webcam` | Le même code de détection et de calibration, sur une vraie caméra, avec la mire affichée à l'écran. Testé sur des images de synthèse, essai réel à faire. Guide : `docs/ESSAI-WEBCAM.md`. |
 
-Tests : `python tests/run_tests.py` (ou `pytest`), 81 tests, environ 8 minutes ; `python tests/run_tests.py qc architecture` pour les rapides.
+Tests : `python tests/run_tests.py` (ou `pytest`), 86 tests, environ 8 minutes ; `python tests/run_tests.py qc architecture` pour les rapides.
 
 ## Sur une vraie cellule robot
 
